@@ -26,9 +26,6 @@
     <button id="instBtn" onclick="installApp()" class="hidden px-2.5 py-1.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Instalar app</button>
     <button id="acctBtn" onclick="Sync.openAuth()" class="px-2.5 py-1.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Entrar</button>
     <button onclick="A('newBranch')" class="px-2.5 py-1.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">+ Ramificação</button>
-    <button onclick="A('export')" class="px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700">Exportar</button>
-    <label class="px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 cursor-pointer">Importar<input type="file" accept=".json" class="hidden" onchange="A('import',event)"></label>
-    <button id="resetBtn" onclick="A('reset')" class="px-2.5 py-1.5 rounded bg-rose-950 text-rose-300 border border-rose-800">Resetar</button>
   </div>
 </header>
 <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 border border-sky-500/50 px-4 py-2 rounded-lg text-xs"></div>
@@ -77,10 +74,11 @@
   <form onsubmit="gAdd(event)" class="lg:col-span-4 bg-slate-900 border border-sky-500/30 rounded-2xl p-4 flex flex-col gap-2 lg:sticky lg:top-20 self-start">
     <h3 class="font-bold text-sm">Nova meta</h3>
     <input id="gt" placeholder="Ex: Ler 12 livros, Juntar R$ 5000..." required>
-    <div class="grid grid-cols-2 gap-2"><select id="gq"><option value="0">Anual</option><option value="1">1º trimestre</option><option value="2">2º trimestre</option><option value="3">3º trimestre</option><option value="4">4º trimestre</option></select><input type="number" id="gy" required></div>
+    <div class="grid grid-cols-2 gap-2"><select id="gq" onchange="gForm()"><option value="0">Anual</option><option value="5">Mensal</option><option value="6">Semanal</option></select><input type="number" id="gy" required><input type="date" id="gd" class="hidden"></div>
+    <select id="gm" class="hidden"><option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option></select>
     <div class="grid grid-cols-2 gap-2"><input type="number" id="gg" min="1" step="any" placeholder="Alvo (número)" required><input id="gu" placeholder="Unidade (livros, R$, kg)"></div>
     <button class="bg-sky-600 hover:bg-sky-500 rounded-lg py-2 text-xs font-bold">Adicionar meta</button>
-    <p class="text-[11px] text-slate-400">A pontuação compara seu progresso real com o progresso esperado para o ponto do período em que você está.</p>
+    <p class="text-[11px] text-slate-400">A pontuação compara seu progresso real com o esperado para o ponto do período. Semanal vale de segunda a domingo da data escolhida.</p>
   </form>
 </main>
 <div id="updBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-emerald-950 border border-emerald-500/50 rounded-xl px-4 py-2.5 flex items-center gap-3 text-xs shadow-2xl"><span>🔔 Nova versão disponível</span><button id="updBtn" class="px-3 py-1.5 rounded bg-emerald-500 text-black font-bold">Atualizar</button></div>

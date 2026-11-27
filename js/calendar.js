@@ -19,7 +19,7 @@ function renderCal(){
  $('dh').textContent='Eventos — '+lab(sel);
  const list=(map[sel]||[]).sort((a,b)=>a.time.localeCompare(b.time));
  $('dl').innerHTML=list.length?list.map(e=>`<div class="bg-slate-950 border border-slate-800 rounded-lg p-2 flex items-center gap-2 text-xs">
-  <span class="text-slate-400 font-mono">${e.time}</span><span class="flex-1 ${e.status==='feito'?'line-through text-slate-500':''}">${esc(e.title)}</span>
+  <span class="text-slate-400 font-mono txt-shadow">${e.time}</span><span class="flex-1 txt-shadow ${e.status==='feito'?'line-through text-slate-500':''}">${esc(e.title)}</span>
   <button onclick="A('done','${e.id}')" class="text-emerald-400">✔</button><button onclick="A('delEvent','${e.id}')" class="text-slate-500 hover:text-rose-400">✕</button></div>`).join('')
   :'<p class="text-xs text-slate-500">Nenhum evento neste dia.</p>';
 }

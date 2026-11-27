@@ -22,10 +22,6 @@ function A(a,x,y,z){
   case 'sel':sel=x;break;
   case 'addForm':{x.preventDefault();const lines=$('ftasks').value.split('\n').map(s=>s.trim()).filter(Boolean);
    const e=mk($('ft').value.trim(),$('fd').value,$('fh').value,$('fb').value,lines);S.events.push(e);sel=e.date;cur=new Date(e.date+'T00:00:00');$('ft').value='';$('ftasks').value='';toast('Evento adicionado');break}
-  case 'export':{const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='agenda-backup.json';l.click();toast('Backup gerado');return}
-  case 'import':{const f=x.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.branches||!d.events)throw 0;S=d;R();toast('Backup restaurado')}catch(e){toast('Arquivo inválido')}};r.readAsText(f);return}
-  case 'reset':if(!resetAsk){resetAsk=true;$('resetBtn').textContent='Confirmar?';setTimeout(()=>{resetAsk=false;$('resetBtn').textContent='Resetar'},3000);return}
-   resetAsk=false;$('resetBtn').textContent='Resetar';S=def();toast('Agenda restaurada');break;
  }
  R();
 }

@@ -18,10 +18,10 @@ function card(e,isMain){
     <button onclick="A('addSub','${e.id}','${t.id}')" class="text-[11px] text-sky-400 text-left">+ checklist ${t.subs.length?`(${sd}/${t.subs.length})`:''}</button>
    </div></div>`}).join('');
  return `<div class="w-full rounded-xl border-2 ${bd} bg-slate-950 p-3 flex flex-col gap-2">
-  <div class="flex gap-1.5"><input type="date" value="${e.date}" onchange="field('ev','${e.id}','date',0,this.value)" class="flex-1 min-w-0"><input type="time" value="${e.time}" onchange="field('ev','${e.id}','time',0,this.value)" class="w-24"><button onclick="A('delEvent','${e.id}')" class="text-slate-500 hover:text-rose-400">✕</button></div>
-  <input class="ghost font-bold text-sm text-white ${e.status==='feito'?'line-through':''}" value="${esc(e.title)}" onchange="field('ev','${e.id}','title',0,this.value)">
-  <div class="text-center text-lg font-mono font-bold" data-cd="${e.id}"></div>
-  <div class="flex items-center justify-between text-[11px] text-slate-400"><span>${lab(e.date)}</span><span>${e.status==='desviado'?'⚠ desviado':e.status==='feito'?'✔ concluído':''}</span></div>
+  <div class="flex gap-1.5"><input type="date" value="${e.date}" onchange="field('ev','${e.id}','date',0,this.value)" class="flex-1 min-w-0 txt-shadow"><input type="time" value="${e.time}" onchange="field('ev','${e.id}','time',0,this.value)" class="w-24 txt-shadow"><button onclick="A('delEvent','${e.id}')" class="text-slate-500 hover:text-rose-400">✕</button></div>
+  <input class="ghost font-bold text-sm text-white txt-shadow ${e.status==='feito'?'line-through':''}" value="${esc(e.title)}" onchange="field('ev','${e.id}','title',0,this.value)">
+  <div class="text-center text-lg font-mono font-bold txt-shadow" data-cd="${e.id}"></div>
+  <div class="flex items-center justify-between text-[11px] text-slate-400"><span class="txt-shadow">${lab(e.date)}</span><span>${e.status==='desviado'?'⚠ desviado':e.status==='feito'?'✔ concluído':''}</span></div>
   <div class="flex items-center gap-2 text-[11px] text-slate-400"><div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>${done}/${tot} tarefas</div>
   <div class="flex flex-col gap-1.5 max-h-72 overflow-y-auto">${tasks||'<p class="text-[11px] text-slate-500 italic">Sem tarefas ainda.</p>'}</div>
   <button onclick="A('addTask','${e.id}')" class="text-xs text-sky-400 border border-dashed border-sky-500/40 rounded py-1">+ Tarefa</button>
@@ -76,11 +76,11 @@ function renderFlow(){
    <circle cx="${p.x}" cy="${p.y+5}" r="30" fill="#000" opacity=".4"/>
    <circle cx="${p.x}" cy="${p.y}" r="30" fill="${col}" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
    <text x="${p.x}" y="${p.y+7}" text-anchor="middle" font-size="${ic.length>2?15:22}" font-weight="700" fill="#fff">${ic}</text>
-   <text x="${p.x}" y="${p.y+52}" text-anchor="middle" font-size="12" font-weight="600" fill="#e2e8f0">${esc(t)}</text>
-   <text x="${p.x}" y="${p.y+66}" text-anchor="middle" font-size="10" fill="#94a3b8">${e.date.slice(8)}/${e.date.slice(5,7)} ${e.time}</text>
-   <text x="${p.x}" y="${p.y+81}" text-anchor="middle" font-size="11" font-weight="700" data-cd="${id}" data-svg="1"></text></g>`});
+   <text filter="url(#ts)" x="${p.x}" y="${p.y+52}" text-anchor="middle" font-size="12" font-weight="600" fill="#e2e8f0">${esc(t)}</text>
+   <text filter="url(#ts)" x="${p.x}" y="${p.y+66}" text-anchor="middle" font-size="10" fill="#94a3b8">${e.date.slice(8)}/${e.date.slice(5,7)} ${e.time}</text>
+   <text filter="url(#ts)" x="${p.x}" y="${p.y+81}" text-anchor="middle" font-size="11" font-weight="700" data-cd="${id}" data-svg="1"></text></g>`});
  g+=`<g onclick="A('addEvent','main')" style="cursor:pointer"><circle cx="${ex}" cy="${ey}" r="28" fill="#0b1220" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 5"/><text x="${ex}" y="${ey+9}" text-anchor="middle" font-size="28" fill="#38bdf8">+</text></g>`;
- $('flow').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin:0 auto">${g}</svg>`;
+ $('flow').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin:0 auto"><defs><filter id="ts" x="-25%" y="-40%" width="150%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feOffset dy="1.5"/><feComponentTransfer><feFuncA type="linear" slope=".9"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${g}</svg>`;
 }
 function renderSheet(){
  const e=openId&&E(openId),s=$('sheet');
@@ -94,7 +94,7 @@ function renderPend(){
  const p=S.events.filter(e=>e.status==='desviado');
  $('pc').textContent=p.length;
  $('pend').innerHTML=p.length?p.map(e=>`<div class="rounded-xl bg-slate-950 border border-rose-500/30 p-3 flex flex-col gap-2">
-  <div class="flex justify-between gap-2"><div><span class="text-[10px] text-rose-400">${lab(e.date)} ${e.time}</span><h4 class="text-xs font-bold">${esc(e.title)}</h4></div><button onclick="A('discard','${e.id}')" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></div>
+  <div class="flex justify-between gap-2"><div><span class="text-[10px] text-rose-400 txt-shadow">${lab(e.date)} ${e.time}</span><h4 class="text-xs font-bold txt-shadow">${esc(e.title)}</h4></div><button onclick="A('discard','${e.id}')" class="text-slate-500 hover:text-rose-400 text-xs">✕</button></div>
   <input type="date" id="rd-${e.id}" value="${plus(1)}">
   <button onclick="A('resched','${e.id}')" class="py-1.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-semibold">↩ Reagendar na Principal</button></div>`).join('')
   :'<p class="text-xs text-slate-500 text-center border border-dashed border-slate-800 rounded-xl p-5">Nenhum pendente. Linha estável.</p>';

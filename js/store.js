@@ -18,6 +18,6 @@ let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!S.branches)S=def();
 if(!S.goals)S.goals=[];
 S.events.forEach(e=>e.tasks.forEach(t=>t.subs=t.subs||[]));
-let cur=new Date(),sel=iso(new Date()),resetAsk=false;
+let cur=new Date(),sel=iso(new Date());
 
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}Sync.touch()}
