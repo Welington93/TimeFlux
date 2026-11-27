@@ -1,0 +1,6 @@
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+body{background:#060911;color:#e2e8f0;font-family:system-ui,sans-serif}
+input,textarea,select{background:#0b1220;border:1px solid #1e293b;border-radius:6px;color:#e2e8f0;padding:3px 6px;font-size:12px}
+input:focus,textarea:focus,select:focus{outline:1px solid #38bdf8}
+.pulse{animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.1}}.ghost{background:transparent;border-color:transparent}.ghost:hover{border-color:#334155}
+button{cursor:pointer}
