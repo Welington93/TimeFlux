@@ -1,4 +1,4 @@
-# Agenda Fluxograma — PWA com sincronização
+# Agenda Fluxograma — PWA com sincronização NO PC
 
 ## Arquitetura
 - **Front-end estático** (HTML + Tailwind CDN + JS puro, sem build).
