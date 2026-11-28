@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -57,7 +56,8 @@
   <div class="lg:col-span-5 flex flex-col gap-4">
     <form onsubmit="A('addForm',event)" class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4 flex flex-col gap-2">
       <h3 class="font-bold text-sm">Novo evento</h3>
-      <div class="grid grid-cols-3 gap-2"><input type="date" id="fd" required><input type="time" id="fh" value="09:00" required><input type="time" id="feh" value="10:00" required></div>
+      <input type="date" id="fd" required class="w-full min-w-0">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400"><span>Início</span><span id="fhBox"></span><span class="ml-1">Fim (opcional)</span><span id="feBox"></span></div>
       <input id="ft" placeholder="Título do evento" required>
       <select id="fb"></select>
       <textarea id="ftasks" rows="3" placeholder="Tarefas (uma por linha)"></textarea>
@@ -103,4 +103,3 @@
 
 </body>
 </html>
-
