@@ -1,3 +1,4 @@
+
 /* Cache local + sincronização na nuvem (Supabase via REST). Local-first:
    o app sempre grava no aparelho; a nuvem é sincronizada em segundo plano. */
 const Sync=(()=>{
@@ -112,3 +113,4 @@ const Sync=(()=>{
   run()}
  return{init,touch,run,openAuth,closeAuth,signIn:()=>sign('in'),signUp:()=>sign('up'),signOut}
 })();
+

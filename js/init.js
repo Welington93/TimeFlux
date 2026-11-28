@@ -1,3 +1,4 @@
+
 /* Inicialização, Service Worker, aviso de atualização e instalação */
 tab('flow');
 Sync.init();
@@ -19,3 +20,4 @@ function installApp(){if(!dip)return;dip.prompt();dip.userChoice.finally(()=>{di
 addEventListener('appinstalled',()=>$('instBtn').classList.add('hidden'));
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 if(ios&&!standalone&&!localStorage.getItem('iosTipOff'))$('iosTip').classList.remove('hidden');
+

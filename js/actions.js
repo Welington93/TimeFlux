@@ -1,3 +1,4 @@
+
 /* Ações: eventos, tarefas, checklist, imprevisto, backup */
 function A(a,x,y,z){
  const ev=typeof x==='string'?E(x):null;
@@ -12,6 +13,11 @@ function A(a,x,y,z){
   case 'addTask':ev.tasks.push({id:uid('t'),title:'',done:false,subs:[]});break;
   case 'togTask':tk.done=!tk.done;tk.subs.forEach(s=>s.done=tk.done);break;
   case 'delTask':ev.tasks=ev.tasks.filter(t=>t.id!==y);break;
+  case 'moveTask':{
+   const from=ev.tasks.findIndex(t=>t.id===y),to=ev.tasks.findIndex(t=>t.id===z);
+   if(from>=0&&to>=0&&from!==to){const [m]=ev.tasks.splice(from,1);ev.tasks.splice(to,0,m)}
+   break;
+  }
   case 'addSub':tk.subs.push({id:uid('s'),text:'',done:false});break;
   case 'togSub':{const s=tk.subs.find(s=>s.id===z);s.done=!s.done;tk.done=tk.subs.length>0&&tk.subs.every(s=>s.done);break}
   case 'delSub':tk.subs=tk.subs.filter(s=>s.id!==z);break;
@@ -21,7 +27,7 @@ function A(a,x,y,z){
   case 'today':cur=new Date();sel=iso(cur);break;
   case 'sel':sel=x;break;
   case 'addForm':{x.preventDefault();const lines=$('ftasks').value.split('\n').map(s=>s.trim()).filter(Boolean);
-   const e=mk($('ft').value.trim(),$('fd').value,$('fh').value,$('fb').value,lines);S.events.push(e);sel=e.date;cur=new Date(e.date+'T00:00:00');$('ft').value='';$('ftasks').value='';toast('Evento adicionado');break}
+   const e=mk($('ft').value.trim(),$('fd').value,$('fh').value,$('fb').value,lines);e.endTime=$('feh').value||timePlus(e.time);S.events.push(e);sel=e.date;cur=new Date(e.date+'T00:00:00');$('ft').value='';$('ftasks').value='';toast('Evento adicionado');break}
  }
  R();
 }
@@ -36,12 +42,20 @@ function imprevisto(ev){
  toast('⚠ Imprevisto: nova linha do tempo aberta');
 }
 
+let dragTaskId=null;
+function dragTaskStart(event,eid,tid){dragTaskId=tid;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',tid);event.currentTarget.classList.add('opacity-50')}
+function dragTaskEnd(event){event.currentTarget.classList.remove('opacity-50');dragTaskId=null}
+function dragTaskOver(event){event.preventDefault();event.currentTarget.classList.add('task-drop')}
+function dragTaskLeave(event){event.currentTarget.classList.remove('task-drop')}
+function dropTask(event,eid,targetTid){event.preventDefault();const tid=dragTaskId||event.dataTransfer.getData('text/plain');if(tid&&tid!==targetTid)A('moveTask',eid,tid,targetTid);event.currentTarget.classList.remove('task-drop')}
+
 function field(kind,eid,tid,sid,val){
  const e=E(eid);if(!e)return;
  if(kind==='ev')e[tid]=val;
  if(kind==='task'){const t=e.tasks.find(t=>t.id===tid);t.title=val}
  if(kind==='sub'){const t=e.tasks.find(t=>t.id===tid);t.subs.find(s=>s.id===sid).text=val}
- save();if(kind==='ev'&&(tid==='date'||tid==='time'))R();
+ save();if(kind==='ev'&&(tid==='date'||tid==='time'||tid==='endTime'))R();
 }
 function branchTitle(id,v){S.branches.find(b=>b.id===id).title=v;save()}
+
 

@@ -1,3 +1,4 @@
+
 /* Metas anuais, mensais e semanais (trimestrais antigas continuam aparecendo), pontuação de ritmo e superávit */
 let gY=new Date().getFullYear(),gP='all';
 const gMon=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -84,3 +85,4 @@ function renderGoals(){
    ${g.hist.length?`<div class="text-[11px] text-slate-500">Últimos: ${g.hist.slice(-3).reverse().map(h=>h.d.slice(8)+'/'+h.d.slice(5,7)+' → '+(h.a!=null?(h.a>0?'+':'')+r2(h.a)+' = '+r2(h.v):r2(h.v))).join(' · ')}</div>`:''}
   </div>`}).join(''):'<p class="text-sm text-slate-500 border border-dashed border-slate-800 rounded-2xl p-6 text-center">Nenhuma meta neste filtro. Crie uma ao lado.</p>';
 }
+

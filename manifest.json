@@ -1,8 +1,9 @@
+
 {
   "name": "Agenda Fluxograma — Linha do Tempo Sagrada",
   "short_name": "Agenda",
   "description": "Mapa de eventos com ramificações, tarefas, checklist, calendário e metas.",
-  "version": "1.2.1",
+  "version": "1.2.0",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
@@ -16,3 +17,4 @@
     {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
+

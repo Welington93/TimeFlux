@@ -1,3 +1,4 @@
+
 /* Mapa estilo Duolingo, painel do nó e pendentes */
 function card(e,isMain){
  const done=e.tasks.filter(t=>t.done).length,tot=e.tasks.length,pct=tot?Math.round(done/tot*100):0;
@@ -47,13 +48,13 @@ function layout(){
  const main=sorted('main'),lastMain=main.length?main[main.length-1].id:null,kids={};
  S.branches.forEach(b=>{if(b.id==='main'||!S.events.some(e=>e.branch===b.id))return;
   const f=ids.has(b.from)&&E(b.from).branch!==b.id?b.from:lastMain;if(f)(kids[f]=kids[f]||[]).push(b.id)});
- const offs=[0,38,56,38,0,-38,-56,-38];let maxLane=0;
+ const offs=[0,30,45,30,0,-30,-45,-30];let maxLane=0;
  function lay(bid,lane,y0){
   let y=y0,prev=null,pm=[];
   if(seen.has(bid))return{end:y0,first:null,last:null};seen.add(bid);
   const evs=sorted(bid);
   evs.forEach(e=>{
-   pos[e.id]={x:115+lane*175+offs[y%8],y};maxLane=Math.max(maxLane,lane);
+   pos[e.id]={x:100+lane*150+offs[y%8],y};maxLane=Math.max(maxLane,lane);
    pm.forEach(f=>edges.push({a:f,b:e.id,br:true}));pm=[];
    if(prev)edges.push({a:prev,b:e.id,br:bid!=='main'});
    prev=e.id;y++;let end=y;
@@ -72,13 +73,12 @@ function layout(){
 }
 function renderFlow(){
  const{pos,edges,maxLane,end,lastMain}=layout();
- const stepY=196,baseY=110;
- const W=230+175*maxLane,H=225+end*stepY,offs=[0,38,56,38,0,-38,-56,-38];
- const P=id=>pos[id]?({x:pos[id].x,y:baseY+pos[id].y*stepY}):({x:115,y:baseY});
+ const W=200+150*maxLane,H=165+end*145,offs=[0,30,45,30,0,-30,-45,-30];
+ const P=id=>pos[id]?({x:pos[id].x,y:78+pos[id].y*145}):({x:100,y:78});
  const cur=sorted('main').find(e=>e.status==='pendente');
- const curve=(a,b,c,d)=>`M${a} ${b+32} C${a} ${b+110},${c} ${d-110},${c} ${d-32}`;
+ const curve=(a,b,c,d)=>`M${a} ${b+32} C${a} ${b+82},${c} ${d-82},${c} ${d-32}`;
  let g=edges.map(ed=>{const a=P(ed.a),b=P(ed.b);return `<path d="${curve(a.x,a.y,b.x,b.y)}" fill="none" stroke="${ed.reconnect?'#38bdf8':ed.br?'#f59e0b':'#38bdf8'}" stroke-width="${ed.reconnect?'4':'6'}" stroke-linecap="round" ${ed.reconnect?'stroke-dasharray="8 7"':ed.br?'stroke-dasharray="2 12"':'opacity=".6"'}/>`}).join('');
- const ex=115+offs[end%8],ey=baseY+end*stepY;
+ const ex=100+offs[end%8],ey=78+end*145;
  if(lastMain){const a=P(lastMain);g+=`<path d="${curve(a.x,a.y,ex,ey)}" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" opacity=".4"/>`}
  Object.keys(pos).forEach(id=>{
   const e=E(id),p=P(id),m=e.branch==='main';
@@ -93,18 +93,18 @@ function renderFlow(){
    <text x="${p.x}" y="${p.y+7}" text-anchor="middle" font-size="${ic.length>2?15:22}" font-weight="700" fill="#fff">${ic}</text>
    <text filter="url(#ts)" x="${p.x}" y="${p.y+52}" text-anchor="middle" font-size="12" font-weight="600" fill="#e2e8f0">${esc(t)}</text>
    <text filter="url(#ts)" x="${p.x}" y="${p.y+66}" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">${esc(m?dayLabel(e.date):e.date.slice(8)+'/'+e.date.slice(5,7))}</text>
-   <text filter="url(#ts)" x="${p.x}" y="${p.y+80}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#94a3b8">${esc(e.time)}–${esc(e.endTime||timePlus(e.time))}</text>
+   ${m?'':`<text filter="url(#ts)" x="${p.x}" y="${p.y+80}" text-anchor="middle" font-size="9" font-weight="700" fill="#94a3b8">${esc(e.time)}–${esc(e.endTime||timePlus(e.time))}</text>`}
    <text filter="url(#ts)" x="${p.x}" y="${p.y+95}" text-anchor="middle" font-size="11" font-weight="700" data-cd="${id}" data-svg="1"></text></g>`});
  const mainEvents=sorted('main');
  [...new Set(mainEvents.map(e=>e.date))].forEach(d=>{
   const first=mainEvents.find(e=>e.date===d),p0=first&&P(first.id);
-  if(p0)g+=`<text filter="url(#ts)" x="${p0.x}" y="${p0.y-50}" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">${esc(dayLabel(d))}</text>`;
+  if(p0)g+=`<text filter="url(#ts)" x="${p0.x}" y="${p0.y-48}" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8">${esc(dayLabel(d))}</text>`;
  });
- const startX=115,startY=28;
+ const startX=100,startY=28;
  g+=`<g><circle cx="${startX}" cy="${startY}" r="24" fill="#0b1220" stroke="#10b981" stroke-width="3"/><text x="${startX}" y="${startY+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#10b981">ACORDAR</text><text filter="url(#ts)" x="${startX}" y="${startY+42}" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">Início do dia</text></g>`;
  if(mainEvents.length){const p0=P(mainEvents[0].id);g+=`<path d="M${startX} ${startY+24} L${p0.x} ${p0.y-32}" fill="none" stroke="#38bdf8" stroke-width="4" opacity=".5"/>`}
  g+=`<g onclick="A('addEvent','main')" style="cursor:pointer"><circle cx="${ex}" cy="${ey}" r="28" fill="#0b1220" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 5"/><text x="${ex}" y="${ey+9}" text-anchor="middle" font-size="28" fill="#38bdf8">+</text></g>`;
- g+=`<g><circle cx="${ex}" cy="${ey+96}" r="24" fill="#0b1220" stroke="#f59e0b" stroke-width="3"/><text x="${ex}" y="${ey+100}" text-anchor="middle" font-size="10" font-weight="700" fill="#f59e0b">DORMIR</text><text filter="url(#ts)" x="${ex}" y="${ey+138}" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">Fim do dia</text></g>`;
+ g+=`<g><circle cx="${ex}" cy="${ey+78}" r="24" fill="#0b1220" stroke="#f59e0b" stroke-width="3"/><text x="${ex}" y="${ey+82}" text-anchor="middle" font-size="10" font-weight="700" fill="#f59e0b">DORMIR</text><text filter="url(#ts)" x="${ex}" y="${ey+120}" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">Fim do dia</text></g>`;
  $('flow').innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin:0 auto"><defs><filter id="ts" x="-25%" y="-40%" width="150%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6"/><feOffset dy="1.5"/><feComponentTransfer><feFuncA type="linear" slope=".9"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${g}</svg>`;
 }
 function renderSheet(){
@@ -124,3 +124,5 @@ function renderPend(){
   <button onclick="A('resched','${e.id}')" class="py-1.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] font-semibold">↩ Reagendar na Principal</button></div>`).join('')
   :'<p class="text-xs text-slate-500 text-center border border-dashed border-slate-800 rounded-xl p-5">Nenhum pendente. Linha estável.</p>';
 }
+
+
