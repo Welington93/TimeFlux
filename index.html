@@ -94,6 +94,7 @@ dialog::backdrop{background:#0008}
 <nav id="nav"></nav>
 <dialog id="dlg"></dialog><dialog id="dlg2"></dialog><div id="toast"></div>
 <script>
+const APP_VERSION='1.0.1'; // versão do app (o build do APK confere com o package.json)
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -175,7 +176,7 @@ const[a,b]=period(t),exp=g.target*Math.min(1,(Date.now()-a)/(b-a)),sc=Math.max(g
 return `<div class="card"><div class="row"><b style="flex:1">${esc(g.title)}</b><span class="mu">${g.done}/${g.target}</span><button class="bt sm dg" data-a="gd" data-id="${g.id}">🗑</button></div>
 <div class="trk"><i style="left:0;width:${p(Math.min(g.done,g.target))};background:var(--ac)"></i>${g.done<exp?`<i style="left:${p(g.done)};width:${p(exp-g.done)};background:var(--bad)"></i>`:''}${g.done>g.target?`<i style="left:${p(g.target)};width:${p(g.done-g.target)};background:var(--over)"></i>`:''}<i class="mk" style="left:${p(exp)}"></i></div>
 <div class="mu">Marcador = onde você deveria estar hoje (${exp.toFixed(1)})</div><div class="msg" style="color:var(--${st==='ok'?'ac':st==='bad'?'bad':'over'})">${msg}</div>
-<div class="row"><button class="bt" data-a="gm" data-id="${g.id}">−1</button><button class="bt pr" data-a="gp" data-id="${g.id}">+1 feito</button></div></div>`}).join(''):''}).join('')}`}
+<div class="row"><button class="bt" data-a="gm" data-id="${g.id}">−1</button><button class="bt pr" data-a="gp" data-id="${g.id}">+1 feito</button></div></div>`}).join(''):''}).join('')}<p class="mu" style="text-align:center;margin:24px 0 8px">TimeFlux v${APP_VERSION}</p>`}
 
 /* ---------- Pomodoro ---------- */
 const MODES={foco:1500,pausa:300,longa:900};

@@ -1,5 +1,11 @@
 apply plugin: 'com.android.application'
 
+// Versão do app: vem do package.json (um lugar só). Ex.: 1.0.1 -> versionName "1.0.1", versionCode 10001.
+// O versionCode sempre sobe a cada versão, para o APK novo instalar por cima do antigo sem perder dados.
+def appPkg = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def appVer = appPkg.version.tokenize('.').collect { it.toInteger() }
+def appVersionCode = appVer[0] * 10000 + appVer[1] * 100 + appVer[2]
+
 android {
     namespace = "com.timeflux.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +13,8 @@ android {
         applicationId "com.timeflux.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appPkg.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
