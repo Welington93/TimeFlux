@@ -19,9 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Carimbar versão (dispara o aviso de atualização)
-        run: sed -i "s/agenda-v1/agenda-${GITHUB_SHA::7}/" sw.js
+        run: sed -i "s/fluxo-v[0-9]*/fluxo-${GITHUB_SHA::7}/" sw.js
       - name: Montar site
-        run: mkdir _site && cp -r index.html manifest.json sw.js config.js css js icons _site/
+        run: mkdir _site && cp -r index.html manifest.json sw.js icon-192.png icon-512.png icons _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
