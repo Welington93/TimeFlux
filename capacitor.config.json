@@ -1,0 +1,14 @@
+{
+  "appId": "com.timeflux.app",
+  "appName": "TimeFlux",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0f172a"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_timeflux",
+      "iconColor": "#16a34a"
+    }
+  }
+}

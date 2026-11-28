@@ -1,0 +1,49 @@
+name: Gerar APK Android
+on:
+  push:
+    branches: [main, apk]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+      - name: Instalar dependências
+        run: npm ci
+      - name: Copiar o app para o projeto Android
+        run: npm run sync
+      - name: Compilar APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../TimeFlux.apk
+      - name: Guardar APK (aba Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: TimeFlux-apk
+          path: TimeFlux.apk
+      - name: Publicar APK para baixar no celular (Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.ref_name }}
+          name: TimeFlux APK (${{ github.ref_name }})
+          body: "APK gerado automaticamente do commit ${{ github.sha }}. Baixe o TimeFlux.apk no celular e instale."
+          prerelease: true
+          make_latest: false
+          files: TimeFlux.apk

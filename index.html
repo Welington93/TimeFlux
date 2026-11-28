@@ -10,13 +10,13 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Fluxo · Agenda</title>
 <style>
-:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mu:#64748b;--line:#cbd5e1;--ac:#16a34a;--bad:#dc2626;--over:#9333ea;--pre:#2563eb;--wa:#d97706;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mu:#64748b;--line:#cbd5e1;--ac:#16a34a;--bad:#dc2626;--over:#9333ea;--pre:#2563eb;--wa:#d97706;box-sizing:border-box;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--line:#475569;--ac:#22c55e;--bad:#f87171;--over:#c084fc;--pre:#60a5fa;--wa:#fbbf24;color-scheme:dark}}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box}html{scroll-padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
 main{max-width:640px;margin:auto;padding:14px}
 h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:18px 0 8px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));z-index:5}
 nav button{flex:1;border:0;background:none;color:var(--mu);padding:9px 2px;font-size:11px}
 nav button span{display:block;font-size:20px}nav button.on{color:var(--ac);font-weight:700}
 .card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0002}
@@ -86,7 +86,7 @@ dialog::backdrop{background:#0008}
 .act.sl .av{font-size:28px;transform:translate(-50%,calc(-100% - 20px)) rotateX(-60deg)}
 .act.sl .boat{animation:bob 1.2s ease-in-out infinite}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#toast{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:520px;margin:auto;background:var(--tx);color:var(--bg);padding:12px;border-radius:12px;z-index:50;font-weight:600;text-align:center}
+#toast{display:none;position:fixed;top:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));left:12px;right:12px;max-width:520px;margin:auto;background:var(--tx);color:var(--bg);padding:12px;border-radius:12px;z-index:50;font-weight:600;text-align:center}
 </style>
 </head>
 <body>
@@ -101,7 +101,22 @@ function today(){return iso(new Date())}
 const uid=()=>Math.random().toString(36).slice(2,9);
 let S={events:[],goals:[],seeded:false},tab='tl',OPEN=new Set(),cal={m:new Date(),sel:today()};
 try{Object.assign(S,JSON.parse(localStorage.getItem('fluxo')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('fluxo',JSON.stringify(S))}catch(e){}};
+const NAT=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const LN=NAT&&Capacitor.registerPlugin?Capacitor.registerPlugin('LocalNotifications'):null,AppP=NAT&&Capacitor.registerPlugin?Capacitor.registerPlugin('App'):null;
+let natOK=false,natT=null;
+function needNotif(){return NAT?!natOK:(typeof Notification!=='undefined'&&Notification.permission!=='granted')}
+async function natPerm(ask){if(!LN)return;try{let p=await LN.checkPermissions();if(p.display!=='granted'&&ask)p=await LN.requestPermissions();natOK=p.display==='granted';
+if(natOK){try{await LN.createChannel({id:'avisos',name:'Avisos da agenda',importance:5,vibration:true,visibility:1})}catch(e){}natSync()}else if(ask)toast('Notificações bloqueadas. Ative em Configurações › Apps › TimeFlux › Notificações.');render()}catch(e){}}
+const nid=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%2000000000+1};
+/* reagenda todos os avisos no Android (funcionam com o app fechado) */
+function natSync(){if(!LN)return;clearTimeout(natT);natT=setTimeout(async()=>{if(!natOK)return;try{
+const p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))});
+const now=Date.now(),L=[];
+S.events.filter(e=>e.status==='ativo').forEach(e=>[['s',e.start,'▶ Começou: ','Hora de iniciar.'],['e',e.end,'⏹ Terminou: ','Confirme a conclusão ou o atraso começa a contar.']].forEach(([k,h,t,m])=>{const at=ts(e.date,h);if(at>now+5000)L.push({id:nid(e.id+k+e.date+h),title:t+e.title,body:m,at})}));
+L.sort((a,b)=>a.at-b.at);const out=L.slice(0,60);
+if(P.run&&P.endAt&&P.endAt>now)out.push({id:7,title:'🍅 Pomodoro',body:'Tempo de '+P.mode+' encerrado!',at:P.endAt});
+if(out.length)await LN.schedule({notifications:out.map(n=>({id:n.id,title:n.title,body:n.body,channelId:'avisos',schedule:{at:new Date(n.at),allowWhileIdle:true}}))})}catch(e){console.warn('natSync',e)}},800)}
+const save=()=>{try{localStorage.setItem('fluxo',JSON.stringify(S))}catch(e){}natSync()};
 if(!S.seeded){S.seeded=true;const d=today(),T=t=>[{id:uid(),text:t,done:false}];
 S.events=[{id:uid(),title:'Planejar o dia',date:d,start:'08:00',end:'08:30',status:'ativo',tasks:T('Revisar prioridades')},
 {id:uid(),title:'Trabalho focado',date:d,start:'09:00',end:'11:30',status:'ativo',tasks:T('Tarefa principal').concat(T('Responder e-mails'))},
@@ -168,7 +183,6 @@ let P={mode:'foco',left:1500,run:false,n:0};
 function rPom(){return `<h1>Pomodoro</h1><div class="card pm"><div class="tabs">${Object.keys(MODES).map(k=>`<button class="bt ${P.mode===k?'on':''}" data-a="pm" data-m="${k}">${k}</button>`).join('')}</div>
 <div class="big" id="pt">${dur(P.left*1000)}</div><div class="row" style="justify-content:center"><button class="bt pr" id="pgo" data-a="pgo">${P.run?'Pausar':'Iniciar'}</button><button class="bt" data-a="prs">Reiniciar</button></div>
 <p class="mu">Ciclos de foco concluídos hoje: <b id="pn">${P.n}</b></p></div>`}
-function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.6)}catch(e){}}
 
 /* ---------- Diálogo e ações ---------- */
 function ask(h,v,cb){const d=$('#dlg');d.innerHTML=`<form><h3 style="margin-top:0">${h}</h3><label>Título<input name="title" required value="${esc(v.title)}"></label><label>Dia<input type="date" name="date" required value="${v.date}"></label><div class="g2"><label>Início<input type="time" name="start" required value="${v.start}"></label><label>Término<input type="time" name="end" required value="${v.end}"></label></div><div class="g2"><button type="button" class="bt" id="cn">Cancelar</button><button class="bt pr">Salvar</button></div></form>`;
@@ -198,7 +212,7 @@ else if(a==='pgo'){P.run=!P.run}
 else if(a==='prs'){P.left=MODES[P.mode];P.run=false}
 save();render()});
 setInterval(()=>{document.querySelectorAll('[data-tm]').forEach(s=>{const e=ev(s.dataset.tm);if(e){const[k,t]=tm(e);s.className='chip '+k;s.textContent=t}});
-if(P.run){P.left--;if(P.left<=0){beep();if(P.mode==='foco'){P.n++;P.mode=P.n%4?'pausa':'longa'}else P.mode='foco';P.left=MODES[P.mode];P.run=false;if(tab==='pm')render()}else if($('#pt'))$('#pt').textContent=dur(P.left*1000)}},1000);
+if(P.run){P.left=P.endAt?Math.max(0,Math.round((P.endAt-Date.now())/1000)):P.left-1;if(P.left<=0){beep();if(P.mode==='foco'){P.n++;P.mode=P.n%4?'pausa':'longa'}else P.mode='foco';P.left=MODES[P.mode];P.run=false;P.endAt=null;natSync();if(tab==='pm')render()}else if($('#pt'))$('#pt').textContent=dur(P.left*1000)}},1000);
 
 const TABS=[['tl','🧭','Linha do Tempo'],['cal','📅','Calendário'],['mt','🎯','Metas'],['pm','🍅','Pomodoro']];
 function render(){$('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render();scrollTo(0,0)"><span>${t[1]}</span>${t[2]}</button>`).join('');
@@ -229,7 +243,7 @@ const paths=Pt.map(([ax,ay,bx,by,o])=>`<div class="pth ${o?'o':''}" style="left:
 const nodes=N.map(n=>{const e=n.e,[k,t]=tm(e),tk=e.tasks.length?` · ✓${e.tasks.filter(z=>z.done).length}/${e.tasks.length}`:'';
 return `<div class="is3 ${e.status} ${n.b?'brn':''} ${k==='late'?'late':''}" style="left:${n.x}px;top:${n.y}px"><div class="dk" data-a="op3" data-id="${e.id}"></div>${me===e.id?'<div class="me">🧍</div>':''}<button class="lb" data-a="op3" data-id="${e.id}"><span class="lc"><b>${esc(e.title)}</b><small>${e.start}–${e.end}${tk}</small><span class="chip ${k}" data-tm="${e.id}">${t}</span></span></button></div>`}).join('');
 const flag=`<div class="is3" style="left:0;top:${-main.length*240}px;width:60px;height:60px;margin:-30px 0 0 -30px"><div class="dk"></div><div class="me">🏁</div></div>`;
-const nb=typeof Notification!=='undefined'&&Notification.permission!=='granted'?'<button class="bt sm" data-a="notif">🔔 Ativar notificações</button>':'<span class="mu">🔔 Avisos ativos</span>';
+const nb=needNotif()?'<button class="bt sm" data-a="notif">🔔 Ativar notificações</button>':'<span class="mu">🔔 Avisos ativos</span>';
 return `<div class="hd"><h1 style="margin:0">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'})}</h1>${nb}</div>
 <div class="sc3"><div class="w3" style="--cy:${init}px;--z:${window.__z||1};${wst}"><div class="sea" style="top:-${len}px;height:${len+1400}px"></div>${paths}${nodes}${flag}${actor}</div><div class="hud"><button class="bt" data-a="chs">${CH.e}</button></div></div>
 ${main.length?'':'<div class="card mu" style="margin-top:10px">Nenhum evento hoje. Agende na aba Calendário.</div>'}
@@ -249,23 +263,23 @@ if(a==='c3'){$('#dlg2').close();DID=null;return}
 if(a==='cx'){$('#dlg2').close();DID=null;return}
 if(a==='cam'){cam3.i+=+D.n;render();return}
 if(a==='s3'){const e=ev(DID),f={title:$('#e3t').value.trim()||e.title,date:$('#e3d').value||e.date,start:$('#e3s').value,end:$('#e3e').value};if(f.end<=f.start){alert('O término deve ser depois do início.');return}Object.assign(e,f);save();render()}
-if(a==='notif'){try{Notification.requestPermission().then(()=>render())}catch(e){toast('Notificações indisponíveis aqui; usarei aviso na tela, som e vibração.')}return}
+if(a==='notif'){if(NAT){natPerm(true);return}try{Notification.requestPermission().then(()=>render())}catch(e){toast('Notificações indisponíveis aqui; usarei aviso na tela, som e vibração.')}return}
 if(DID&&$('#dlg2').open)dlg2()});
 let ty=null;document.addEventListener('touchstart',x=>{ty=x.target.closest('.sc3')?x.touches[0].clientY:null},{passive:true});
 document.addEventListener('touchend',x=>{if(ty===null)return;const dy=ty-x.changedTouches[0].clientY;ty=null;if(Math.abs(dy)>40){cam3.i+=dy>0?1:-1;render()}});
 document.addEventListener('wheel',x=>{if(x.target.closest('.sc3')){x.preventDefault();cam3.i+=x.deltaY>0?1:-1;render()}},{passive:false});
 /* avisos */
-function tone(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.6)}catch(e){}}
+let AC=null;function tone(){try{AC=AC||new AudioContext();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator();o.connect(AC.destination);o.frequency.value=880;o.start();o.stop(AC.currentTime+.6)}catch(e){}}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',9000)}
 function ping(t,b){toast(t+' — '+b);tone();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(t,{body:b})}catch(e){}}
 function beep(){tone();ping('🍅 Pomodoro','Tempo encerrado!')}
-S.nt=S.nt||{};
+S.nt=S.nt||{};{const td=today();Object.keys(S.nt).forEach(k=>{const m=k.match(/\d{4}-\d{2}-\d{2}/);if(!m||m[0]<td)delete S.nt[k]})}
 setInterval(()=>{const n=Date.now();S.events.forEach(e=>{if(e.status!=='ativo')return;[['s',e.start,'▶ Começou: ','Hora de iniciar.'],['e',e.end,'⏹ Terminou: ','Confirme a conclusão ou o atraso começa a contar.']].forEach(([k,h,t,m])=>{const key=e.id+k+e.date+h,at=ts(e.date,h);if(n>=at&&!S.nt[key]){S.nt[key]=1;if(n-at<120000)ping(t+e.title,m);save()}})})},1000);
 /* pomodoro editável */
 if(S.pom)Object.assign(MODES,S.pom);P.left=MODES[P.mode];
 function rPom(){return `<h1>Pomodoro</h1><div class="card pm"><div class="tabs">${Object.keys(MODES).map(k=>`<button class="bt ${P.mode===k?'on':''}" data-a="pm" data-m="${k}">${k}</button>`).join('')}</div>
 <div class="big" id="pt">${dur(P.left*1000)}</div><div class="row" style="justify-content:center"><button class="bt pr" data-a="pgo">${P.run?'Pausar':'Iniciar'}</button><button class="bt" data-a="prs">Reiniciar</button></div>
-${typeof Notification!=='undefined'&&Notification.permission!=='granted'?'<button class="bt sm" data-a="notif" style="margin-bottom:8px">🔔 Ativar notificações do Pomodoro</button>':''}<p class="mu">Ciclos de foco hoje: <b>${P.n}</b></p><div class="g3" style="text-align:left">${Object.keys(MODES).map(k=>`<label>${k} (min)<input type="number" min="1" max="180" data-pom="${k}" value="${MODES[k]/60}"></label>`).join('')}</div></div>`}
+${needNotif()?'<button class="bt sm" data-a="notif" style="margin-bottom:8px">🔔 Ativar notificações do Pomodoro</button>':''}<p class="mu">Ciclos de foco hoje: <b>${P.n}</b></p><div class="g3" style="text-align:left">${Object.keys(MODES).map(k=>`<label>${k} (min)<input type="number" min="1" max="180" data-pom="${k}" value="${MODES[k]/60}"></label>`).join('')}</div></div>`}
 document.addEventListener('change',x=>{const k=x.target.dataset.pom;if(!k)return;MODES[k]=Math.min(180,Math.max(1,+x.target.value||1))*60;S.pom={...MODES};save();if(P.mode===k&&!P.run){P.left=MODES[k];$('#pt').textContent=dur(P.left*1000)}});
 /* personagens, barco e pomodoro */
 const chars=[{id:'luffy',n:'Luffy',e:'👒'},{id:'zoro',n:'Zoro',e:'⚔️'},{id:'nami',n:'Nami',e:'🍊'},{id:'usopp',n:'Usopp',e:'🎯'},{id:'sanji',n:'Sanji',e:'🍳'},{id:'chopper',n:'Chopper',e:'🦌'},{id:'robin',n:'Robin',e:'🌸'},{id:'franky',n:'Franky',e:'🤖'},{id:'brook',n:'Brook',e:'🎻'},{id:'jinbe',n:'Jinbe',e:'🦈'}];
@@ -275,8 +289,7 @@ if(a==='chs'){$('#dlg').innerHTML=`<h3 style="margin-top:0">Escolha seu personag
 else if(a==='pick'){S.char=D.c;save();$('#dlg').close();render()}
 else if(a==='c4'){$('#dlg').close()}
 else if(a==='ok'){$('#dlg2').close();DID=null}
-else if(a==='pgo'||a==='pm'||a==='prs'){P.endAt=P.run?Date.now()+P.left*1000:null;if(a==='pgo'&&P.run)ping('🍅 '+P.mode+' iniciado',Math.round(MODES[P.mode]/60)+' min. Vou avisar quando acabar.')}});
-setInterval(()=>{if(P.run&&P.endAt)P.left=Math.max(0,Math.round((P.endAt-Date.now())/1000))},1000);
+else if(a==='pgo'||a==='pm'||a==='prs'){P.endAt=P.run?Date.now()+P.left*1000:null;natSync();if(a==='pgo'&&P.run)ping('🍅 '+P.mode+' iniciado',Math.round(MODES[P.mode]/60)+' min. Vou avisar quando acabar.')}});
 /* arrastar e pinçar */
 let dg=null,pz=null;
 document.addEventListener('touchstart',x=>{ty=null;if(!x.target.closest('.sc3')||window.__sailing)return;
@@ -289,7 +302,12 @@ const endT=x=>{const w=$('.w3');if(x.touches.length>1)return;if(x.touches.length
 pz=null;const d=dg;dg=null;if(w)w.style.transition='';if(d&&d.m&&w){const i=Math.round(Math.min(window.__max||0,Math.max(0,d.cy+d.v*300))/240);cam3.i=i;window.__tgt=window.__cy=i*240;w.style.setProperty('--cy',i*240+'px')}};
 document.addEventListener('touchend',endT,{passive:true});document.addEventListener('touchcancel',endT,{passive:true});
 render();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(!NAT&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ===== APK (Android): notificações nativas e botão voltar ===== */
+if(NAT){natPerm(false);natSync();
+try{AppP.addListener('backButton',()=>{const o=[...document.querySelectorAll('dialog[open]')];if(o.length){o.forEach(d=>d.close());DID=null}else if(tab!=='tl'){tab='tl';render();scrollTo(0,0)}else AppP.minimizeApp()})}catch(e){}
+try{AppP.addListener('resume',()=>render())}catch(e){}
+try{LN.addListener('localNotificationActionPerformed',()=>{tab='tl';render()})}catch(e){}}
 </script>
 </body>
 </html>
