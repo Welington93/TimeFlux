@@ -22,7 +22,6 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - uses: android-actions/setup-android@v3
       - name: Instalar dependências
         run: npm ci
       - name: Copiar o app para o projeto Android
