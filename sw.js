@@ -1,5 +1,5 @@
 /* Service Worker: cache dos arquivos estáticos (offline). Dados NÃO passam por aqui. */
-const V='agenda-v1.1.0-teste';
+const V='agenda-v1.2.1';
 const CDN='https://cdn.tailwindcss.com/3.4.17';
 const CORE=['./','index.html','manifest.json','config.js','css/styles.css','js/store.js','js/sync.js','js/app.js','js/actions.js','js/flow.js','js/calendar.js','js/goals.js','js/init.js','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
