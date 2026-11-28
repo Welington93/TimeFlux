@@ -24,6 +24,8 @@ jobs:
           cache: gradle
       - name: Instalar dependências
         run: npm ci
+      - name: Ler versão do app (package.json)
+        run: echo "VERSAO=$(node -p "require('./package.json').version")" >> $GITHUB_ENV
       - name: Copiar o app para o projeto Android
         run: npm run sync
       - name: Compilar APK
@@ -41,8 +43,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.ref_name }}
-          name: TimeFlux APK (${{ github.ref_name }})
-          body: "APK gerado automaticamente do commit ${{ github.sha }}. Baixe o TimeFlux.apk no celular e instale."
+          name: TimeFlux ${{ env.VERSAO }} (${{ github.ref_name }})
+          body: "TimeFlux versão ${{ env.VERSAO }}. APK gerado automaticamente do commit ${{ github.sha }}. Baixe o TimeFlux.apk no celular e instale."
           prerelease: true
           make_latest: false
           files: TimeFlux.apk
