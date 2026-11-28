@@ -12,6 +12,9 @@
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mu:#64748b;--line:#cbd5e1;--ac:#16a34a;--bad:#dc2626;--over:#9333ea;--pre:#2563eb;--wa:#d97706;box-sizing:border-box;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--line:#475569;--ac:#22c55e;--bad:#f87171;--over:#c084fc;--pre:#60a5fa;--wa:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--line:#475569;--ac:#22c55e;--bad:#f87171;--over:#c084fc;--pre:#60a5fa;--wa:#fbbf24;color-scheme:dark}
+nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.15}nav .dot{position:absolute;top:6px;left:calc(50% + 7px);width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+.seg{display:flex;gap:6px}.seg .bt{flex:1}
 *{box-sizing:border-box}html{scroll-padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px))}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(76px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
 main{max-width:640px;margin:auto;padding:14px}
@@ -95,6 +98,10 @@ dialog::backdrop{background:#0008}
 <dialog id="dlg"></dialog><dialog id="dlg2"></dialog><div id="toast"></div>
 <script>
 const APP_VERSION='1.0.1'; // versão do app (o build do APK confere com o package.json)
+/* Tema (v1.0.1): automático (segue o celular), claro ou escuro — salvo em fluxo-tema */
+function temaAtual(){try{return localStorage.getItem('fluxo-tema')||'auto'}catch(e){return 'auto'}}
+function aplicaTema(t){if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+aplicaTema(temaAtual());
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -176,7 +183,7 @@ const[a,b]=period(t),exp=g.target*Math.min(1,(Date.now()-a)/(b-a)),sc=Math.max(g
 return `<div class="card"><div class="row"><b style="flex:1">${esc(g.title)}</b><span class="mu">${g.done}/${g.target}</span><button class="bt sm dg" data-a="gd" data-id="${g.id}">🗑</button></div>
 <div class="trk"><i style="left:0;width:${p(Math.min(g.done,g.target))};background:var(--ac)"></i>${g.done<exp?`<i style="left:${p(g.done)};width:${p(exp-g.done)};background:var(--bad)"></i>`:''}${g.done>g.target?`<i style="left:${p(g.target)};width:${p(g.done-g.target)};background:var(--over)"></i>`:''}<i class="mk" style="left:${p(exp)}"></i></div>
 <div class="mu">Marcador = onde você deveria estar hoje (${exp.toFixed(1)})</div><div class="msg" style="color:var(--${st==='ok'?'ac':st==='bad'?'bad':'over'})">${msg}</div>
-<div class="row"><button class="bt" data-a="gm" data-id="${g.id}">−1</button><button class="bt pr" data-a="gp" data-id="${g.id}">+1 feito</button></div></div>`}).join(''):''}).join('')}<p class="mu" style="text-align:center;margin:24px 0 8px">TimeFlux v${APP_VERSION}</p>`}
+<div class="row"><button class="bt" data-a="gm" data-id="${g.id}">−1</button><button class="bt pr" data-a="gp" data-id="${g.id}">+1 feito</button></div></div>`}).join(''):''}).join('')}`}
 
 /* ---------- Pomodoro ---------- */
 const MODES={foco:1500,pausa:300,longa:900};
@@ -215,9 +222,10 @@ save();render()});
 setInterval(()=>{document.querySelectorAll('[data-tm]').forEach(s=>{const e=ev(s.dataset.tm);if(e){const[k,t]=tm(e);s.className='chip '+k;s.textContent=t}});
 if(P.run){P.left=P.endAt?Math.max(0,Math.round((P.endAt-Date.now())/1000)):P.left-1;if(P.left<=0){beep();if(P.mode==='foco'){P.n++;P.mode=P.n%4?'pausa':'longa'}else P.mode='foco';P.left=MODES[P.mode];P.run=false;P.endAt=null;natSync();if(tab==='pm')render()}else if($('#pt'))$('#pt').textContent=dur(P.left*1000)}},1000);
 
-const TABS=[['tl','🧭','Linha do Tempo'],['cal','📅','Calendário'],['mt','🎯','Metas'],['pm','🍅','Pomodoro']];
-function render(){$('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render();scrollTo(0,0)"><span>${t[1]}</span>${t[2]}</button>`).join('');
-$('#app').innerHTML={tl:rTL,cal:rCal,mt:rGoals,pm:rPom}[tab]()}
+const TABS=[['tl','🧭','Linha do Tempo'],['cal','📅','Calendário'],['mt','🎯','Metas'],['pm','🍅','Pomodoro'],['aj','⚙️','Ajustes']];
+function rNav(){$('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render();scrollTo(0,0)"><span>${t[1]}</span>${t[2]}${t[0]==='aj'&&NOVA?'<i class="dot"></i>':''}</button>`).join('')}
+function render(){rNav();
+$('#app').innerHTML={tl:rTL,cal:rCal,mt:rGoals,pm:rPom,aj:rAj}[tab]()}
 /* ===== v2: visão 3D, detalhes, avisos, pomodoro editável ===== */
 let cam3={i:null},DID=null;
 function layout(){const d=today(),all=S.events.filter(e=>e.date===d).sort(byStart),main=all.filter(e=>!(e.replaces&&all.find(x=>x.id===e.replaces))),N=[],Pt=[];let prev=null;
@@ -304,10 +312,41 @@ pz=null;const d=dg;dg=null;if(w)w.style.transition='';if(d&&d.m&&w){const i=Math
 document.addEventListener('touchend',endT,{passive:true});document.addEventListener('touchcancel',endT,{passive:true});
 render();
 if(!NAT&&'serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ===== Ajustes e atualização do app (v1.0.1) ===== */
+const ATT={rel:'https://api.github.com/repos/Welington93/TimeFlux/releases/tags/apk-apk',apk:'https://github.com/Welington93/TimeFlux/releases/download/apk-apk/TimeFlux.apk',st:'',t:0,bx:false,msg:''};
+const AtP=NAT&&Capacitor.registerPlugin?Capacitor.registerPlugin('Atualizador'):null;
+var NOVA=null;
+function vMaior(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false}
+function attTela(){rNav();if(tab==='aj')$('#app').innerHTML=rAj()}
+/* consulta o release no GitHub; força=true ignora o intervalo de 10 min */
+async function checaAtt(forca){if(!AtP||ATT.st==='buscando'||(!forca&&Date.now()-ATT.t<6e5))return;ATT.t=Date.now();ATT.st='buscando';if(forca)attTela();
+try{const r=await fetch(ATT.rel,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const j=await r.json(),m=/(\d+\.\d+\.\d+)/.exec(j.name||'');
+NOVA=m&&vMaior(m[1],APP_VERSION)?m[1]:null;ATT.st='ok'}catch(e){ATT.st='erro'}attTela()}
+async function fazAtt(){if(ATT.bx||!AtP)return;
+try{const{ok}=await AtP.podeInstalar();if(!ok){ATT.msg='Na tela que vai abrir, ative <b>Permitir desta fonte</b> para o TimeFlux. Depois volte aqui e toque em Atualizar de novo.';attTela();await AtP.abrirPermissao();return}}catch(e){}
+ATT.bx=true;ATT.msg='Baixando… 0%';attTela();let h=null;
+try{h=await AtP.addListener('progresso',e=>{ATT.msg='Baixando… '+e.pct+'%';const el=$('#attP');if(el)el.innerHTML=ATT.msg});
+await AtP.baixarEInstalar({url:ATT.apk});ATT.msg='Pronto! Toque em <b>Instalar</b> na tela do Android. Seus dados continuam no app.'}
+catch(e){ATT.msg='Não deu para baixar agora. Verifique a internet e tente de novo.'}
+finally{try{h&&h.remove()}catch(e){}ATT.bx=false;attTela()}}
+function setTema(t){try{t==='auto'?localStorage.removeItem('fluxo-tema'):localStorage.setItem('fluxo-tema',t)}catch(e){}aplicaTema(t);render()}
+function rAj(){const t=temaAtual(),tb=(k,l)=>`<button class="bt ${t===k?'pr':''}" onclick="setTema('${k}')">${l}</button>`,ver='<button class="bt" onclick="checaAtt(true)">🔄 Verificar agora</button>';
+let at;
+if(!NAT)at='<p class="mu" style="margin:0">A versão web se atualiza sozinha ao abrir.</p>';
+else if(NOVA)at=`<p style="margin:0 0 6px"><b>Nova versão ${esc(NOVA)} disponível</b></p><p class="mu" style="margin:0 0 10px">Você está na versão ${APP_VERSION}. Seus dados continuam no app depois de atualizar.</p><p class="mu" id="attP" style="margin:0 0 10px">${ATT.msg}</p><div class="row"><button class="bt pr" style="flex:1" onclick="fazAtt()" ${ATT.bx?'disabled':''}>⬇ Atualizar</button>${ver}</div>`;
+else if(ATT.st==='buscando')at='<p class="mu" style="margin:0">Procurando atualização…</p>';
+else if(ATT.st==='erro')at=`<p class="mu" style="margin:0 0 10px">Não deu para verificar agora. Confira a internet.</p>${ver}`;
+else at=`<p style="margin:0 0 10px">✅ Você está na versão mais recente.</p>${ver}`;
+const nt=needNotif()?'<p class="mu" style="margin:0 0 10px">Os avisos de eventos e do Pomodoro estão desligados.</p><button class="bt" data-a="notif">🔔 Ativar notificações</button>':'<p style="margin:0">🔔 Avisos ativos</p>';
+return `<h1>Ajustes</h1>
+<h2>Atualizações</h2><div class="card">${at}</div>
+<h2>Aparência</h2><div class="card"><p class="mu" style="margin:0 0 8px">Tema</p><div class="seg">${tb('auto','Automático')}${tb('light','☀️ Claro')}${tb('dark','🌙 Escuro')}</div><p class="mu" style="margin:8px 0 0">Automático segue o tema do celular.</p></div>
+<h2>Notificações</h2><div class="card">${nt}</div>
+<h2>Sobre</h2><div class="card"><p style="margin:0">TimeFlux <b>v${APP_VERSION}</b></p></div>`}
 /* ===== APK (Android): notificações nativas e botão voltar ===== */
-if(NAT){natPerm(false);natSync();
+if(NAT){natPerm(false);natSync();checaAtt(true);
 try{AppP.addListener('backButton',()=>{const o=[...document.querySelectorAll('dialog[open]')];if(o.length){o.forEach(d=>d.close());DID=null}else if(tab!=='tl'){tab='tl';render();scrollTo(0,0)}else AppP.minimizeApp()})}catch(e){}
-try{AppP.addListener('resume',()=>render())}catch(e){}
+try{AppP.addListener('resume',()=>{render();checaAtt()})}catch(e){}
 try{LN.addListener('localNotificationActionPerformed',()=>{tab='tl';render()})}catch(e){}}
 </script>
 </body>
