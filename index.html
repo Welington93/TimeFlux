@@ -1,105 +1,295 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Agenda Fluxograma</title>
-<meta name="theme-color" content="#060911">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Agenda">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<link rel="stylesheet" href="css/styles.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Fluxo · Agenda</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mu:#64748b;--line:#cbd5e1;--ac:#16a34a;--bad:#dc2626;--over:#9333ea;--pre:#2563eb;--wa:#d97706;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--line:#475569;--ac:#22c55e;--bad:#f87171;--over:#c084fc;--pre:#60a5fa;--wa:#fbbf24;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+main{max-width:640px;margin:auto;padding:14px}
+h1{font-size:20px;margin:4px 0 12px}h2{font-size:16px;margin:18px 0 8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:9px 2px;font-size:11px}
+nav button span{display:block;font-size:20px}nav button.on{color:var(--ac);font-weight:700}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0002}
+.bt{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font-size:14px}
+.pr{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}.dg{color:var(--bad)}
+input,select{width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:15px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--tx);width:min(92vw,420px);padding:16px}
+dialog::backdrop{background:#0008}
+/* fluxograma */
+.tl{position:relative;padding-left:2px}
+.isl{position:relative;margin:0 0 14px 34px}
+.isl::before{content:"";position:absolute;left:-23px;top:0;bottom:-14px;width:3px;background:var(--ac);opacity:.6}
+.nd{width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--ac);border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;position:relative;box-shadow:0 2px 6px #0002}
+.nd .dot{position:absolute;left:-31px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--ac);border:3px solid var(--bg)}
+.nd small{color:var(--mu);text-align:right}.nd .chip{grid-column:1/3}
+.chip{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.chip.pre{color:var(--pre)}.chip.dur{color:var(--ac)}.chip.late{color:var(--bad)}.chip.ok{color:var(--ac)}.chip.x{color:var(--mu)}
+.isl.concluido .nd{background:color-mix(in srgb,var(--ac) 14%,var(--card))}
+.isl.cancelado .nd{border-style:dashed;border-color:var(--mu);opacity:.75}.isl.cancelado .nd b{text-decoration:line-through}
+.isl.cancelado .dot{background:var(--mu)}.isl.cancelado::before{background:var(--mu)}
+.br{margin:-6px 0 14px 20px;padding-left:14px;border-left:3px dashed var(--wa);border-bottom-left-radius:22px}
+.br .isl{margin-left:24px}.br .isl::before{background:var(--wa)}.br .nd{border-color:var(--wa)}.br .dot{background:var(--wa)}
+.dr{background:var(--card);border-radius:0 0 14px 14px;margin:-10px 10px 0;padding:16px 12px 10px;border:1px solid var(--line);border-top:0;animation:gv .25s ease-out;transform-origin:top}
+@keyframes gv{from{opacity:0;transform:scaleY(.4)}to{opacity:1;transform:none}}
+.tk{display:flex;align-items:center;gap:8px;padding:5px 0}.tk input{width:auto}.tk.d span{text-decoration:line-through;color:var(--mu)}.tk span{flex:1}
+.ac{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.end{margin-left:20px;color:var(--mu);font-size:13px}
+/* calendário */
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cg b{font-size:11px;color:var(--mu)}
+.cg button{border:0;background:none;color:var(--tx);aspect-ratio:1;border-radius:10px;font-size:14px;position:relative}
+.cg button.s{background:var(--ac);color:#fff}.cg button.t{outline:2px solid var(--ac)}
+.cg button i{position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--wa)}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sm{padding:3px 8px;font-size:13px}.row{display:flex;gap:6px;align-items:center}
+/* metas */
+.trk{position:relative;height:16px;background:var(--bg);border-radius:8px;overflow:hidden;margin:10px 0 4px}
+.trk i{position:absolute;top:0;bottom:0}.trk .mk{width:3px;background:var(--tx);opacity:.7}
+.msg{font-size:13px;margin:6px 0}
+.pm{text-align:center}.pm .big{font-size:64px;font-weight:700;font-variant-numeric:tabular-nums;margin:14px 0}
+.tabs{display:flex;gap:6px;justify-content:center}.tabs .bt.on{background:var(--ac);color:#fff}
+.mu{color:var(--mu);font-size:13px}
+.sc3{position:relative;height:66vh;min-height:430px;overflow:hidden;border-radius:18px;background:linear-gradient(#7dd3fc,#e0f2fe 30%,#0ea5e9 31%);perspective:620px;perspective-origin:50% 28%;touch-action:none;user-select:none}
+.w3{position:absolute;left:50%;bottom:90px;width:0;height:0;transform-style:preserve-3d;transform:scale3d(var(--z,1),var(--z,1),var(--z,1)) rotateX(60deg) translateY(var(--cy,0px));transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.sea{position:absolute;left:-1600px;width:3200px;transform:translateZ(-2px);background:radial-gradient(ellipse,#ffffff44 0 9%,transparent 10%) 0 0/90px 50px,radial-gradient(ellipse,#ffffff2e 0 9%,transparent 10%) 45px 25px/90px 50px,#0ea5e9;animation:wv 5s linear infinite}
+@keyframes wv{to{background-position:90px 50px,135px 75px,0 0}}
+.pth{position:absolute;height:12px;margin-top:-6px;transform-origin:0 50%;border-radius:6px;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 26px)}
+.pth.o{background:repeating-linear-gradient(90deg,#fbbf24 0 14px,transparent 14px 26px)}
+.is3{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;transform-style:preserve-3d;transform:translateZ(3px)}
+.dk{position:absolute;inset:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,#86efac 0 42%,#4ade80 43% 62%,#fde68a 63%);box-shadow:0 0 0 5px #fef3c7,0 10px 0 5px #c9a45c,0 14px 22px 4px #0006}
+.is3.concluido .dk{background:radial-gradient(circle,#fde047 0 42%,#facc15 43% 62%,#fde68a 63%)}
+.is3.cancelado .dk{background:radial-gradient(circle,#cbd5e1 0 50%,#94a3b8 51%);box-shadow:0 0 0 5px #e2e8f0,0 6px 0 5px #64748b;opacity:.7}
+.is3.late .dk{box-shadow:0 0 0 6px var(--bad),0 10px 0 6px #7f1d1d,0 0 30px 8px #ef444488}
+.is3.brn .dk{box-shadow:0 0 0 5px #fbbf24,0 10px 0 5px #b45309,0 14px 22px 4px #0006}
+.lb,.me{position:absolute;left:50%;top:50%;transform-origin:50% 100%;transform:translate(-50%,calc(-100% - 38px)) rotateX(-60deg);background:none;border:0;padding:0;width:150px;color:var(--tx);text-align:center}
+.me{transform:translate(-50%,-100%) rotateX(-60deg);font-size:42px;width:auto;line-height:1;pointer-events:none}
+.lc{display:block;background:var(--card);border:2px solid var(--ac);border-radius:12px;padding:5px 8px;box-shadow:0 4px 10px #0004;animation:bob 2.4s ease-in-out infinite}
+.lc b{display:block;font-size:13px;line-height:1.15}.lc small{display:block;color:var(--mu);font-size:11px}.lc .chip{font-size:10.5px}
+.is3.concluido .lc{border-color:#eab308}.is3.cancelado .lc{border-style:dashed;border-color:var(--mu);opacity:.8}.is3.late .lc{border-color:var(--bad)}.is3.brn .lc{border-color:#f59e0b}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.hud{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:10px}
+.act{position:absolute;width:0;height:0;transform-style:preserve-3d;transform:translateZ(6px)}
+.act.sl{transition:left 2.4s ease-in-out,top 2.4s ease-in-out}
+.av,.boat{position:absolute;left:0;top:0;line-height:1;pointer-events:none;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateX(-60deg)}
+.av{font-size:38px;text-shadow:0 2px 6px #0006}.boat{font-size:50px}.boat.dock{margin:22px 0 0 66px}
+.act.sl .av{font-size:28px;transform:translate(-50%,calc(-100% - 20px)) rotateX(-60deg)}
+.act.sl .boat{animation:bob 1.2s ease-in-out infinite}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#toast{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;max-width:520px;margin:auto;background:var(--tx);color:var(--bg);padding:12px;border-radius:12px;z-index:50;font-weight:600;text-align:center}
+</style>
 </head>
-<body class="min-h-screen">
-<header class="sticky top-0 z-30 bg-[#060911]/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex flex-wrap gap-2 items-center justify-between">
-  <div class="flex items-center gap-3"><h1 class="font-bold text-white">Linha do Tempo Sagrada</h1><span id="saved" class="text-[11px] text-slate-400">● Carregando…</span></div>
-  <nav class="flex gap-1 bg-slate-900 p-1 rounded-lg">
-    <button id="t-flow" onclick="tab('flow')" class="px-3 py-1.5 rounded text-xs font-semibold">Fluxograma</button>
-    <button id="t-cal" onclick="tab('cal')" class="px-3 py-1.5 rounded text-xs font-semibold">Calendário</button>
-    <button id="t-goals" onclick="tab('goals')" class="px-3 py-1.5 rounded text-xs font-semibold">Metas</button>
-  </nav>
-  <div class="flex flex-wrap gap-1.5 text-xs">
-    <button id="instBtn" onclick="installApp()" class="hidden px-2.5 py-1.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Instalar app</button>
-    <button id="acctBtn" onclick="Sync.openAuth()" class="px-2.5 py-1.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Entrar</button>
-    <button onclick="A('newBranch')" class="px-2.5 py-1.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">+ Ramificação</button>
-  </div>
-</header>
-<div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 border border-sky-500/50 px-4 py-2 rounded-lg text-xs"></div>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<dialog id="dlg"></dialog><dialog id="dlg2"></dialog><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function today(){return iso(new Date())}
+const uid=()=>Math.random().toString(36).slice(2,9);
+let S={events:[],goals:[],seeded:false},tab='tl',OPEN=new Set(),cal={m:new Date(),sel:today()};
+try{Object.assign(S,JSON.parse(localStorage.getItem('fluxo')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('fluxo',JSON.stringify(S))}catch(e){}};
+if(!S.seeded){S.seeded=true;const d=today(),T=t=>[{id:uid(),text:t,done:false}];
+S.events=[{id:uid(),title:'Planejar o dia',date:d,start:'08:00',end:'08:30',status:'ativo',tasks:T('Revisar prioridades')},
+{id:uid(),title:'Trabalho focado',date:d,start:'09:00',end:'11:30',status:'ativo',tasks:T('Tarefa principal').concat(T('Responder e-mails'))},
+{id:uid(),title:'Academia',date:d,start:'18:00',end:'19:00',status:'ativo',tasks:[]}];
+S.goals=[{id:uid(),title:'Treinar',type:'semana',target:4,done:0}];save()}
+const ts=(d,t)=>new Date(d+'T'+t).getTime();
+const dur=ms=>{let s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);s%=60;const p=n=>String(n).padStart(2,'0');return (h?h+':':'')+p(m)+':'+p(s)};
+function tm(e){const n=Date.now(),s=ts(e.date,e.start),f=ts(e.date,e.end);
+if(e.status==='concluido')return['ok','Concluído ✓ sem atraso'];
+if(e.status==='cancelado')return['x','Cancelado'];
+if(n<s)return['pre','Começa em '+dur(s-n)];
+if(n<f)return['dur','Em andamento · termina em '+dur(f-n)];
+return['late','Atraso +'+dur(n-f)+' · confirme a conclusão']}
+const byStart=(a,b)=>(a.date+a.start).localeCompare(b.date+b.start);
+const ev=id=>S.events.find(e=>e.id===id);
 
-<main id="v-flow" class="p-4 flex flex-col lg:flex-row gap-5 items-start">
-  <section id="flow" class="flex-1 min-w-0 w-full overflow-x-auto bg-slate-900/60 border border-slate-800 rounded-2xl py-2"></section>
-  <aside class="w-full lg:w-80 shrink-0 bg-slate-900 border border-slate-800 rounded-2xl p-4 lg:sticky lg:top-20">
-    <div class="flex justify-between mb-2"><h2 class="font-bold text-sm">Compromissos Pendentes</h2><span id="pc" class="text-xs text-rose-400">0</span></div>
-    <p class="text-[11px] text-slate-400 mb-3">Eventos com imprevisto vêm para cá. Escolha uma nova data e reagende na linha principal.</p>
-    <div id="pend" class="flex flex-col gap-2 max-h-[60vh] overflow-y-auto"></div>
-  </aside>
-</main>
+/* ---------- Linha do tempo ---------- */
+function drawer(e){return `<div class="dr">${e.tasks.length?e.tasks.map(t=>`<label class="tk ${t.done?'d':''}" style="margin:0;color:var(--tx);font-size:15px"><input type="checkbox" data-a="tk" data-id="${e.id}" data-t="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span></label>`).join(''):'<div class="mu">Sem tarefas. Adicione na aba Calendário.</div>'}
+${e.status==='ativo'?`<div class="ac"><button class="bt pr" data-a="ok" data-id="${e.id}">✓ Concluí</button><button class="bt dg" data-a="cx" data-id="${e.id}">Imprevisto · substituir</button></div>`:''}</div>`}
+function node(e){const[k,t]=tm(e);return `<div class="isl ${e.status}"><button class="nd" data-a="tg" data-id="${e.id}"><i class="dot"></i><b>${esc(e.title)}</b><small>${e.start}–${e.end}</small><span class="chip ${k}" data-tm="${e.id}">${t}</span></button>${OPEN.has(e.id)?drawer(e):''}</div>`}
+function chain(e,all){const subs=all.filter(x=>x.replaces===e.id);
+return node(e)+(subs.length?`<div class="br">${subs.map(s=>chain(s,all)).join('')}</div>`:'')}
+function rTL(){const d=today(),all=S.events.filter(e=>e.date===d).sort(byStart);
+const main=all.filter(e=>!(e.replaces&&all.find(x=>x.id===e.replaces)));
+const rg=S.events.filter(e=>e.reag);
+return `<h1>Linha do Tempo · ${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</h1>
+${main.length?`<div class="tl">${main.map(e=>chain(e,all)).join('')}</div><div class="end">🏁 Siga em frente — um passo de cada vez.</div>`:'<div class="card mu">Nenhum evento hoje. Agende na aba Calendário.</div>'}
+<h2>📥 Reagendar</h2>${rg.length?rg.map(e=>`<div class="card row"><div style="flex:1"><b>${esc(e.title)}</b><div class="mu">${e.date.split('-').reverse().join('/')} · ${e.start}–${e.end}</div></div><button class="bt sm" data-a="rg" data-id="${e.id}">Reagendar</button><button class="bt sm dg" data-a="rgx" data-id="${e.id}">✕</button></div>`).join(''):'<div class="card mu">Eventos cancelados aparecem aqui.</div>'}`}
 
-<main id="v-cal" class="hidden p-4 grid lg:grid-cols-12 gap-5">
-  <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4">
-    <div class="flex justify-between items-center mb-3">
-      <h2 id="mt" class="font-bold capitalize"></h2>
-      <div class="flex gap-1.5 text-xs">
-        <button onclick="A('mon',-1)" class="px-3 py-1.5 rounded bg-slate-800">‹</button>
-        <button onclick="A('today')" class="px-3 py-1.5 rounded bg-sky-500/20 text-sky-300">Hoje</button>
-        <button onclick="A('mon',1)" class="px-3 py-1.5 rounded bg-slate-800">›</button>
-      </div>
-    </div>
-    <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-slate-400 mb-1"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
-    <div id="grid" class="grid grid-cols-7 gap-1"></div>
-    <p class="text-[11px] text-slate-400 mt-3"><span class="text-sky-400">●</span> principal &nbsp;<span class="text-amber-400">●</span> ramificação &nbsp;<span class="text-emerald-400">●</span> concluído</p>
-  </div>
-  <div class="lg:col-span-5 flex flex-col gap-4">
-    <form onsubmit="A('addForm',event)" class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4 flex flex-col gap-2">
-      <h3 class="font-bold text-sm">Novo evento</h3>
-      <input type="date" id="fd" required class="w-full min-w-0">
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400"><span>Início</span><span id="fhBox"></span><span class="ml-1">Fim (opcional)</span><span id="feBox"></span></div>
-      <input id="ft" placeholder="Título do evento" required>
-      <select id="fb"></select>
-      <textarea id="ftasks" rows="3" placeholder="Tarefas (uma por linha)"></textarea>
-      <button class="bg-sky-600 hover:bg-sky-500 rounded-lg py-2 text-xs font-bold">Adicionar evento</button>
-    </form>
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-      <div class="flex justify-between mb-2"><h4 id="dh" class="text-xs font-bold uppercase"></h4><button onclick="tab('flow')" class="text-[11px] text-sky-400">Ver no fluxograma →</button></div>
-      <div id="dl" class="flex flex-col gap-2 max-h-72 overflow-y-auto"></div>
-    </div>
-  </div>
-</main>
+/* ---------- Calendário ---------- */
+function rCal(){const m=cal.m,y=m.getFullYear(),mo=m.getMonth(),first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate();
+let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
+for(let d=1;d<=n;d++){const k=iso(new Date(y,mo,d));cells+=`<button data-a="cd" data-d="${k}" class="${k===cal.sel?'s':''} ${k===today()?'t':''}">${d}${S.events.some(e=>e.date===k&&e.status!=='cancelado')?'<i></i>':''}</button>`}
+const list=S.events.filter(e=>e.date===cal.sel).sort(byStart);
+return `<h1>Calendário</h1><div class="card"><div class="hd"><button class="bt sm" data-a="cm" data-n="-1">‹</button><b>${m.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b><button class="bt sm" data-a="cm" data-n="1">›</button></div>
+<div class="cg">${'DSTQQSS'.split('').map(c=>`<b>${c}</b>`).join('')}${cells}</div></div>
+<div class="hd"><h2 style="margin:0">${cal.sel.split('-').reverse().join('/')}</h2><button class="bt pr" data-a="new">+ Novo evento</button></div>
+${list.length?list.map(e=>`<div class="card"><div class="row"><div style="flex:1"><b>${esc(e.title)}</b> ${e.status!=='ativo'?`<span class="mu">(${e.status})</span>`:''}<div class="mu">${e.start} → ${e.end}</div></div><button class="bt sm" data-a="ed" data-id="${e.id}">Editar</button><button class="bt sm dg" data-a="del" data-id="${e.id}">🗑</button></div>
+<div style="margin-top:8px">${e.tasks.map((t,i)=>`<div class="tk"><span>${esc(t.text)}</span><button class="bt sm" data-a="tup" data-id="${e.id}" data-i="${i}">▲</button><button class="bt sm" data-a="tdn" data-id="${e.id}" data-i="${i}">▼</button><button class="bt sm dg" data-a="tdel" data-id="${e.id}" data-i="${i}">✕</button></div>`).join('')}
+<div class="row" style="margin-top:6px"><input id="ti-${e.id}" placeholder="Nova tarefa…"><button class="bt sm" data-a="tadd" data-id="${e.id}">+</button></div></div></div>`).join(''):'<div class="card mu">Nada agendado neste dia.</div>'}`}
 
-<main id="v-goals" class="hidden p-4 grid lg:grid-cols-12 gap-5">
-  <div class="lg:col-span-8 flex flex-col gap-4"><div id="gTop"></div><div id="gList" class="flex flex-col gap-3"></div></div>
-  <form onsubmit="gAdd(event)" class="lg:col-span-4 bg-slate-900 border border-sky-500/30 rounded-2xl p-4 flex flex-col gap-2 lg:sticky lg:top-20 self-start">
-    <h3 class="font-bold text-sm">Nova meta</h3>
-    <input id="gt" placeholder="Ex: Ler 12 livros, Juntar R$ 5000..." required>
-    <div class="grid grid-cols-2 gap-2"><select id="gq" onchange="gForm()"><option value="0">Anual</option><option value="5">Mensal</option><option value="6">Semanal</option></select><input type="number" id="gy" required><input type="date" id="gd" class="hidden"></div>
-    <select id="gm" class="hidden"><option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option><option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option><option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option><option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option></select>
-    <div class="grid grid-cols-2 gap-2"><input type="number" id="gg" min="1" step="any" placeholder="Alvo (número)" required><input id="gu" placeholder="Unidade (livros, R$, kg)"></div>
-    <button class="bg-sky-600 hover:bg-sky-500 rounded-lg py-2 text-xs font-bold">Adicionar meta</button>
-    <p class="text-[11px] text-slate-400">A pontuação compara seu progresso real com o esperado para o ponto do período. Semanal vale de segunda a domingo da data escolhida.</p>
-  </form>
-</main>
-<div id="updBar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-emerald-950 border border-emerald-500/50 rounded-xl px-4 py-2.5 flex items-center gap-3 text-xs shadow-2xl"><span>🔔 Nova versão disponível</span><button id="updBtn" class="px-3 py-1.5 rounded bg-emerald-500 text-black font-bold">Atualizar</button></div>
-<div id="iosTip" class="hidden fixed bottom-4 inset-x-4 z-50 bg-slate-900 border border-sky-500/40 rounded-xl px-4 py-3 text-xs flex items-start gap-3"><span class="flex-1">Para instalar no iPhone: toque em <b>Compartilhar</b> ⬆️ e depois em <b>Adicionar à Tela de Início</b>.</span><button onclick="localStorage.setItem('iosTipOff',1);this.parentNode.remove()" class="text-slate-400">✕</button></div>
-<div id="auth" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"><div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-4 flex flex-col gap-2">
-  <h3 class="font-bold">Conta e sincronização</h3><p id="authInfo" class="text-[11px] text-slate-400"></p>
-  <input id="authEmail" type="email" placeholder="E-mail" autocomplete="email"><input id="authPass" type="password" placeholder="Senha (mín. 6)" autocomplete="current-password">
-  <div class="flex gap-2 text-xs"><button onclick="Sync.signIn()" class="flex-1 py-2 rounded bg-sky-600 font-bold">Entrar</button><button onclick="Sync.signUp()" class="flex-1 py-2 rounded bg-slate-800 border border-slate-700">Criar conta</button></div>
-  <button id="authOut" onclick="Sync.signOut()" class="hidden py-2 rounded bg-rose-950 text-rose-300 border border-rose-800 text-xs">Sair (limpa os dados deste aparelho)</button>
-  <button onclick="Sync.closeAuth()" class="text-xs text-slate-400">Fechar</button></div></div>
-<div id="sheet" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/60" onclick="if(event.target===this)closeSheet()"><div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-t-2xl sm:rounded-2xl p-3"><button onclick="closeSheet()" class="float-right text-slate-400 text-sm px-2">Fechar ✕</button><div id="sheetBody" class="clear-both"></div></div></div>
-<script src="config.js"></script>
-<script src="js/store.js"></script>
-<script src="js/sync.js"></script>
-<script src="js/app.js"></script>
-<script src="js/actions.js"></script>
-<script src="js/flow.js"></script>
-<script src="js/calendar.js"></script>
-<script src="js/goals.js"></script>
-<script src="js/init.js"></script>
+/* ---------- Metas ---------- */
+function period(t){const n=new Date(),y=n.getFullYear(),m=n.getMonth();let a,b;
+if(t==='semana'){const w=(n.getDay()+6)%7;a=new Date(y,m,n.getDate()-w);b=new Date(y,m,n.getDate()-w+7)}
+else if(t==='mês'){a=new Date(y,m,1);b=new Date(y,m+1,1)}
+else if(t==='trimestre'){const q=Math.floor(m/3)*3;a=new Date(y,q,1);b=new Date(y,q+3,1)}
+else{a=new Date(y,0,1);b=new Date(y+1,0,1)}return[a,b]}
+const MS={ok:['Você está no ritmo. Continue assim! 🚀','Constância vence talento. Ótimo passo! 💪','Linha verde firme — siga em frente! 🌱'],
+bad:['Você se afastou do ritmo, mas um passo hoje já reduz a distância. 🔴→🟢','A linha vermelha é só um aviso: recomece agora, pequeno e simples. 💡','Não é sobre perfeição, é sobre voltar. Faça o próximo passo! 🧭'],
+over:['META SUPERADA! Você foi além do que planejou! 🏆','Incrível! Você ultrapassou a meta — celebre e mire mais alto! 🎉','Acima do objetivo! Isso é excelência em ação. ⭐']};
+function rGoals(){S.goals.forEach(g=>{const k=iso(period(g.type)[0]);if(g.pk!==k){g.pk=k;g.done=0}});
+const types=['semana','mês','trimestre','ano'];
+return `<h1>Metas</h1><div class="card"><label>Meta<input id="gt" placeholder="Ex.: Ler 3 livros"></label><div class="g2"><label>Período<select id="gy">${types.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Quantidade<input id="gn" type="number" min="1" value="5"></label></div><button class="bt pr" data-a="gadd" style="width:100%">Adicionar meta</button></div>
+${types.map(t=>{const gs=S.goals.filter(g=>g.type===t);return gs.length?`<h2>${t[0].toUpperCase()+t.slice(1)}</h2>`+gs.map(g=>{
+const[a,b]=period(t),exp=g.target*Math.min(1,(Date.now()-a)/(b-a)),sc=Math.max(g.target,g.done,1),st=g.done>g.target?'over':g.done>=exp?'ok':'bad',p=x=>(x/sc*100).toFixed(1)+'%',msg=MS[st][(g.done+g.title.length)%3];
+return `<div class="card"><div class="row"><b style="flex:1">${esc(g.title)}</b><span class="mu">${g.done}/${g.target}</span><button class="bt sm dg" data-a="gd" data-id="${g.id}">🗑</button></div>
+<div class="trk"><i style="left:0;width:${p(Math.min(g.done,g.target))};background:var(--ac)"></i>${g.done<exp?`<i style="left:${p(g.done)};width:${p(exp-g.done)};background:var(--bad)"></i>`:''}${g.done>g.target?`<i style="left:${p(g.target)};width:${p(g.done-g.target)};background:var(--over)"></i>`:''}<i class="mk" style="left:${p(exp)}"></i></div>
+<div class="mu">Marcador = onde você deveria estar hoje (${exp.toFixed(1)})</div><div class="msg" style="color:var(--${st==='ok'?'ac':st==='bad'?'bad':'over'})">${msg}</div>
+<div class="row"><button class="bt" data-a="gm" data-id="${g.id}">−1</button><button class="bt pr" data-a="gp" data-id="${g.id}">+1 feito</button></div></div>`}).join(''):''}).join('')}`}
 
+/* ---------- Pomodoro ---------- */
+const MODES={foco:1500,pausa:300,longa:900};
+let P={mode:'foco',left:1500,run:false,n:0};
+function rPom(){return `<h1>Pomodoro</h1><div class="card pm"><div class="tabs">${Object.keys(MODES).map(k=>`<button class="bt ${P.mode===k?'on':''}" data-a="pm" data-m="${k}">${k}</button>`).join('')}</div>
+<div class="big" id="pt">${dur(P.left*1000)}</div><div class="row" style="justify-content:center"><button class="bt pr" id="pgo" data-a="pgo">${P.run?'Pausar':'Iniciar'}</button><button class="bt" data-a="prs">Reiniciar</button></div>
+<p class="mu">Ciclos de foco concluídos hoje: <b id="pn">${P.n}</b></p></div>`}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.6)}catch(e){}}
+
+/* ---------- Diálogo e ações ---------- */
+function ask(h,v,cb){const d=$('#dlg');d.innerHTML=`<form><h3 style="margin-top:0">${h}</h3><label>Título<input name="title" required value="${esc(v.title)}"></label><label>Dia<input type="date" name="date" required value="${v.date}"></label><div class="g2"><label>Início<input type="time" name="start" required value="${v.start}"></label><label>Término<input type="time" name="end" required value="${v.end}"></label></div><div class="g2"><button type="button" class="bt" id="cn">Cancelar</button><button class="bt pr">Salvar</button></div></form>`;
+d.showModal();d.querySelector('#cn').onclick=()=>d.close();
+d.querySelector('form').onsubmit=x=>{x.preventDefault();const f=Object.fromEntries(new FormData(x.target));if(f.end<=f.start){alert('O término deve ser depois do início.');return}d.close();cb(f);save();render()}}
+const mv=(a,i,j)=>{if(j>=0&&j<a.length)[a[i],a[j]]=[a[j],a[i]]};
+document.addEventListener('click',x=>{const b=x.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,e=ev(b.dataset.id),D=b.dataset;
+if(a==='tg'){OPEN.has(D.id)?OPEN.delete(D.id):OPEN.add(D.id)}
+else if(a==='ok'){e.status='concluido'}
+else if(a==='cx'){ask('Imprevisto — evento substituto',{title:'',date:e.date,start:e.start,end:e.end},f=>{e.status='cancelado';e.reag=true;const n={id:uid(),...f,status:'ativo',tasks:[],replaces:e.id};S.events.push(n);OPEN.add(n.id)});return}
+else if(a==='rg'){ask('Reagendar evento',e,f=>{e.reag=false;S.events.push({id:uid(),...f,status:'ativo',tasks:e.tasks.map(t=>({...t,id:uid(),done:false}))})});return}
+else if(a==='rgx'){e.reag=false}
+else if(a==='new'){ask('Novo evento',{title:'',date:cal.sel,start:'09:00',end:'10:00'},f=>S.events.push({id:uid(),...f,status:'ativo',tasks:[]}));return}
+else if(a==='ed'){ask('Editar evento',e,f=>Object.assign(e,f));return}
+else if(a==='del'){if(!confirm('Excluir evento?'))return;S.events=S.events.filter(z=>z.id!==D.id)}
+else if(a==='tk'){const t=e.tasks.find(z=>z.id===D.t);t.done=!t.done}
+else if(a==='tadd'){const i=$('#ti-'+D.id);if(!i.value.trim())return;e.tasks.push({id:uid(),text:i.value.trim(),done:false})}
+else if(a==='tup')mv(e.tasks,+D.i,+D.i-1);else if(a==='tdn')mv(e.tasks,+D.i,+D.i+1);
+else if(a==='tdel')e.tasks.splice(+D.i,1);
+else if(a==='cd')cal.sel=D.d;
+else if(a==='cm')cal.m=new Date(cal.m.getFullYear(),cal.m.getMonth()+ +D.n,1);
+else if(a==='gadd'){const t=$('#gt').value.trim(),n=+$('#gn').value;if(!t||n<1)return;S.goals.push({id:uid(),title:t,type:$('#gy').value,target:n,done:0})}
+else if(a==='gp'||a==='gm'){const g=S.goals.find(z=>z.id===D.id);g.done=Math.max(0,g.done+(a==='gp'?1:-1))}
+else if(a==='gd'){S.goals=S.goals.filter(z=>z.id!==D.id)}
+else if(a==='pm'){P={...P,mode:D.m,left:MODES[D.m],run:false}}
+else if(a==='pgo'){P.run=!P.run}
+else if(a==='prs'){P.left=MODES[P.mode];P.run=false}
+save();render()});
+setInterval(()=>{document.querySelectorAll('[data-tm]').forEach(s=>{const e=ev(s.dataset.tm);if(e){const[k,t]=tm(e);s.className='chip '+k;s.textContent=t}});
+if(P.run){P.left--;if(P.left<=0){beep();if(P.mode==='foco'){P.n++;P.mode=P.n%4?'pausa':'longa'}else P.mode='foco';P.left=MODES[P.mode];P.run=false;if(tab==='pm')render()}else if($('#pt'))$('#pt').textContent=dur(P.left*1000)}},1000);
+
+const TABS=[['tl','🧭','Linha do Tempo'],['cal','📅','Calendário'],['mt','🎯','Metas'],['pm','🍅','Pomodoro']];
+function render(){$('#nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render();scrollTo(0,0)"><span>${t[1]}</span>${t[2]}</button>`).join('');
+$('#app').innerHTML={tl:rTL,cal:rCal,mt:rGoals,pm:rPom}[tab]()}
+/* ===== v2: visão 3D, detalhes, avisos, pomodoro editável ===== */
+let cam3={i:null},DID=null;
+function layout(){const d=today(),all=S.events.filter(e=>e.date===d).sort(byStart),main=all.filter(e=>!(e.replaces&&all.find(x=>x.id===e.replaces))),N=[],Pt=[];let prev=null;
+main.forEach((e,i)=>{const x=-35,y=-i*240;N.push({e,x,y,i});if(prev)Pt.push([prev.x,prev.y,x,y,0]);let L={x,y};
+const br=(par,px,py)=>all.filter(s=>s.replaces===par.id).forEach(s=>{const sx=px<0?px+135:px-135,sy=py-100;N.push({e:s,x:sx,y:sy,b:1});Pt.push([px,py,sx,sy,1]);L={x:sx,y:sy};br(s,sx,sy)});br(e,x,y);prev=L});
+if(prev)Pt.push([prev.x,prev.y,0,-main.length*240,0]);return{all,main,N,Pt}}
+function rTL(){const{all,main,N,Pt}=layout(),rg=S.events.filter(e=>e.reag);
+const act=e=>e.status==='ativo'||all.some(s=>s.replaces===e.id&&act(s));
+if(cam3.i===null){const k=main.findIndex(act);cam3.i=k<0?Math.max(0,main.length-1):k}
+cam3.i=Math.max(0,Math.min(cam3.i,Math.max(0,main.length-1)));
+const first=N.find(n=>n.e.status==='ativo'),tpos=first?{id:first.e.id,x:first.x,y:first.y}:{id:'flag',x:0,y:-main.length*240},me=null,len=main.length*240+1800;
+const P0=window.__pos;let sail=null;
+if(!P0)window.__pos=tpos;
+else if(P0.id!==tpos.id&&!window.__sailing){window.__sailing=1;sail={a:P0,b:tpos};cam3.i=Math.max(0,Math.round(-tpos.y/240));setTimeout(()=>{window.__pos=tpos;window.__sailing=0;render()},2700)}
+else if(window.__sailing&&window.__sail)sail=window.__sail;
+if(sail)window.__sail=sail;
+const cy=sail?-sail.b.y:cam3.i*240,CH=chars.find(c=>c.id===S.char)||chars[0],pp=window.__pos,wst=sail?'transition:transform 2.4s ease-in-out':'';
+let actor;
+if(sail){window.__tg2=sail.b;requestAnimationFrame(()=>requestAnimationFrame(()=>{const s=$('#sailer');if(s){s.style.left=window.__tg2.x+'px';s.style.top=window.__tg2.y+'px'}}));
+actor=`<div class="act sl" id="sailer" style="left:${sail.a.x}px;top:${sail.a.y}px"><div class="boat">⛵</div><div class="av">${CH.e}</div></div>`}
+else actor=`<div class="act" style="left:${pp.x}px;top:${pp.y}px"><div class="av">${CH.e}</div><div class="boat dock">⛵</div></div>`;
+window.__tgt=cy;window.__max=Math.max(0,main.length-1)*240;const init=window.__cy??cy;window.__cy=cy;requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=$('.w3');if(w)w.style.setProperty('--cy',window.__tgt+'px')}));
+const paths=Pt.map(([ax,ay,bx,by,o])=>`<div class="pth ${o?'o':''}" style="left:${ax}px;top:${ay}px;width:${Math.hypot(bx-ax,by-ay)}px;transform:translateZ(1px) rotate(${Math.atan2(by-ay,bx-ax)}rad)"></div>`).join('');
+const nodes=N.map(n=>{const e=n.e,[k,t]=tm(e),tk=e.tasks.length?` · ✓${e.tasks.filter(z=>z.done).length}/${e.tasks.length}`:'';
+return `<div class="is3 ${e.status} ${n.b?'brn':''} ${k==='late'?'late':''}" style="left:${n.x}px;top:${n.y}px"><div class="dk" data-a="op3" data-id="${e.id}"></div>${me===e.id?'<div class="me">🧍</div>':''}<button class="lb" data-a="op3" data-id="${e.id}"><span class="lc"><b>${esc(e.title)}</b><small>${e.start}–${e.end}${tk}</small><span class="chip ${k}" data-tm="${e.id}">${t}</span></span></button></div>`}).join('');
+const flag=`<div class="is3" style="left:0;top:${-main.length*240}px;width:60px;height:60px;margin:-30px 0 0 -30px"><div class="dk"></div><div class="me">🏁</div></div>`;
+const nb=typeof Notification!=='undefined'&&Notification.permission!=='granted'?'<button class="bt sm" data-a="notif">🔔 Ativar notificações</button>':'<span class="mu">🔔 Avisos ativos</span>';
+return `<div class="hd"><h1 style="margin:0">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'})}</h1>${nb}</div>
+<div class="sc3"><div class="w3" style="--cy:${init}px;--z:${window.__z||1};${wst}"><div class="sea" style="top:-${len}px;height:${len+1400}px"></div>${paths}${nodes}${flag}${actor}</div><div class="hud"><button class="bt" data-a="chs">${CH.e}</button></div></div>
+${main.length?'':'<div class="card mu" style="margin-top:10px">Nenhum evento hoje. Agende na aba Calendário.</div>'}
+<p class="mu">Toque numa ilha para ver/editar. Arraste para cima/baixo para avançar/voltar e pince para dar zoom.</p>
+<h2>📥 Reagendar</h2>${rg.length?rg.map(e=>`<div class="card row"><div style="flex:1"><b>${esc(e.title)}</b><div class="mu">${e.date.split('-').reverse().join('/')} · ${e.start}–${e.end}</div></div><button class="bt sm" data-a="rg" data-id="${e.id}">Reagendar</button><button class="bt sm dg" data-a="rgx" data-id="${e.id}">✕</button></div>`).join(''):'<div class="card mu">Eventos cancelados aparecem aqui.</div>'}`}
+function dlg2(){const e=ev(DID),d=$('#dlg2');if(!e){if(d.open)d.close();return}const[k,t]=tm(e);
+d.innerHTML=`<h3 style="margin:0 0 4px">Detalhes do evento</h3><div class="chip ${k}" data-tm="${e.id}" style="margin-bottom:10px">${t}</div>
+<label>Título<input id="e3t" value="${esc(e.title)}"></label><label>Dia<input id="e3d" type="date" value="${e.date}"></label><div class="g2"><label>Início<input id="e3s" type="time" value="${e.start}"></label><label>Término<input id="e3e" type="time" value="${e.end}"></label></div>
+<button class="bt pr" data-a="s3" style="width:100%">Salvar alterações</button><h2>Tarefas</h2>
+${e.tasks.map((z,i)=>`<div class="tk ${z.done?'d':''}"><input type="checkbox" data-a="tk" data-id="${e.id}" data-t="${z.id}" ${z.done?'checked':''}><span>${esc(z.text)}</span><button class="bt sm" data-a="tup" data-id="${e.id}" data-i="${i}">▲</button><button class="bt sm" data-a="tdn" data-id="${e.id}" data-i="${i}">▼</button><button class="bt sm dg" data-a="tdel" data-id="${e.id}" data-i="${i}">✕</button></div>`).join('')}
+<div class="row" style="margin-top:6px"><input id="ti-${e.id}" placeholder="Nova tarefa…"><button class="bt sm" data-a="tadd" data-id="${e.id}">+</button></div>
+<div class="ac">${e.status==='ativo'?`<button class="bt pr" data-a="ok" data-id="${e.id}">✓ Concluí</button><button class="bt dg" data-a="cx" data-id="${e.id}">Cancelar e substituir</button>`:''}<button class="bt dg" data-a="del" data-id="${e.id}">🗑</button><button class="bt" data-a="c3">Fechar</button></div>`;
+if(!d.open)d.showModal()}
+document.addEventListener('click',x=>{const b=x.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,D=b.dataset;
+if(a==='op3'){DID=D.id;dlg2();return}
+if(a==='c3'){$('#dlg2').close();DID=null;return}
+if(a==='cx'){$('#dlg2').close();DID=null;return}
+if(a==='cam'){cam3.i+=+D.n;render();return}
+if(a==='s3'){const e=ev(DID),f={title:$('#e3t').value.trim()||e.title,date:$('#e3d').value||e.date,start:$('#e3s').value,end:$('#e3e').value};if(f.end<=f.start){alert('O término deve ser depois do início.');return}Object.assign(e,f);save();render()}
+if(a==='notif'){try{Notification.requestPermission().then(()=>render())}catch(e){toast('Notificações indisponíveis aqui; usarei aviso na tela, som e vibração.')}return}
+if(DID&&$('#dlg2').open)dlg2()});
+let ty=null;document.addEventListener('touchstart',x=>{ty=x.target.closest('.sc3')?x.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchend',x=>{if(ty===null)return;const dy=ty-x.changedTouches[0].clientY;ty=null;if(Math.abs(dy)>40){cam3.i+=dy>0?1:-1;render()}});
+document.addEventListener('wheel',x=>{if(x.target.closest('.sc3')){x.preventDefault();cam3.i+=x.deltaY>0?1:-1;render()}},{passive:false});
+/* avisos */
+function tone(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.6)}catch(e){}}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',9000)}
+function ping(t,b){toast(t+' — '+b);tone();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification(t,{body:b})}catch(e){}}
+function beep(){tone();ping('🍅 Pomodoro','Tempo encerrado!')}
+S.nt=S.nt||{};
+setInterval(()=>{const n=Date.now();S.events.forEach(e=>{if(e.status!=='ativo')return;[['s',e.start,'▶ Começou: ','Hora de iniciar.'],['e',e.end,'⏹ Terminou: ','Confirme a conclusão ou o atraso começa a contar.']].forEach(([k,h,t,m])=>{const key=e.id+k+e.date+h,at=ts(e.date,h);if(n>=at&&!S.nt[key]){S.nt[key]=1;if(n-at<120000)ping(t+e.title,m);save()}})})},1000);
+/* pomodoro editável */
+if(S.pom)Object.assign(MODES,S.pom);P.left=MODES[P.mode];
+function rPom(){return `<h1>Pomodoro</h1><div class="card pm"><div class="tabs">${Object.keys(MODES).map(k=>`<button class="bt ${P.mode===k?'on':''}" data-a="pm" data-m="${k}">${k}</button>`).join('')}</div>
+<div class="big" id="pt">${dur(P.left*1000)}</div><div class="row" style="justify-content:center"><button class="bt pr" data-a="pgo">${P.run?'Pausar':'Iniciar'}</button><button class="bt" data-a="prs">Reiniciar</button></div>
+${typeof Notification!=='undefined'&&Notification.permission!=='granted'?'<button class="bt sm" data-a="notif" style="margin-bottom:8px">🔔 Ativar notificações do Pomodoro</button>':''}<p class="mu">Ciclos de foco hoje: <b>${P.n}</b></p><div class="g3" style="text-align:left">${Object.keys(MODES).map(k=>`<label>${k} (min)<input type="number" min="1" max="180" data-pom="${k}" value="${MODES[k]/60}"></label>`).join('')}</div></div>`}
+document.addEventListener('change',x=>{const k=x.target.dataset.pom;if(!k)return;MODES[k]=Math.min(180,Math.max(1,+x.target.value||1))*60;S.pom={...MODES};save();if(P.mode===k&&!P.run){P.left=MODES[k];$('#pt').textContent=dur(P.left*1000)}});
+/* personagens, barco e pomodoro */
+const chars=[{id:'luffy',n:'Luffy',e:'👒'},{id:'zoro',n:'Zoro',e:'⚔️'},{id:'nami',n:'Nami',e:'🍊'},{id:'usopp',n:'Usopp',e:'🎯'},{id:'sanji',n:'Sanji',e:'🍳'},{id:'chopper',n:'Chopper',e:'🦌'},{id:'robin',n:'Robin',e:'🌸'},{id:'franky',n:'Franky',e:'🤖'},{id:'brook',n:'Brook',e:'🎻'},{id:'jinbe',n:'Jinbe',e:'🦈'}];
+if(!S.char)S.char='luffy';
+document.addEventListener('click',x=>{const b=x.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,D=b.dataset;
+if(a==='chs'){$('#dlg').innerHTML=`<h3 style="margin-top:0">Escolha seu personagem</h3><div class="g3">${chars.map(c=>`<button class="bt" data-a="pick" data-c="${c.id}" style="font-size:30px;line-height:1.1;${c.id===S.char?'border:2px solid var(--ac)':''}">${c.e}<div style="font-size:12px">${c.n}</div></button>`).join('')}</div><button class="bt" data-a="c4" style="width:100%;margin-top:10px">Fechar</button>`;$('#dlg').showModal()}
+else if(a==='pick'){S.char=D.c;save();$('#dlg').close();render()}
+else if(a==='c4'){$('#dlg').close()}
+else if(a==='ok'){$('#dlg2').close();DID=null}
+else if(a==='pgo'||a==='pm'||a==='prs'){P.endAt=P.run?Date.now()+P.left*1000:null;if(a==='pgo'&&P.run)ping('🍅 '+P.mode+' iniciado',Math.round(MODES[P.mode]/60)+' min. Vou avisar quando acabar.')}});
+setInterval(()=>{if(P.run&&P.endAt)P.left=Math.max(0,Math.round((P.endAt-Date.now())/1000))},1000);
+/* arrastar e pinçar */
+let dg=null,pz=null;
+document.addEventListener('touchstart',x=>{ty=null;if(!x.target.closest('.sc3')||window.__sailing)return;
+if(x.touches.length===2){dg=null;const[a,b]=x.touches;pz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z:window.__z||1}}
+else if(x.touches.length===1&&!pz){const y=x.touches[0].clientY,n=Date.now();dg={y,b:window.__tgt||0,ly:y,lt:n,v:0,m:0,cy:window.__tgt||0};const w=$('.w3');if(w)w.style.transition='none'}},{passive:true});
+document.addEventListener('touchmove',x=>{const w=$('.w3');if(!w)return;
+if(pz&&x.touches.length===2){const[a,b]=x.touches,z=Math.min(1.8,Math.max(.6,pz.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pz.d));window.__z=z;w.style.transition='none';w.style.setProperty('--z',z)}
+else if(dg&&x.touches.length===1){const y=x.touches[0].clientY,z=window.__z||1,n=Date.now();dg.v=(dg.ly-y)/Math.max(1,n-dg.lt)*2/z;dg.ly=y;dg.lt=n;dg.cy=Math.min(window.__max||0,Math.max(0,dg.b+(dg.y-y)*2/z));dg.m=1;w.style.setProperty('--cy',dg.cy+'px')}},{passive:true});
+const endT=x=>{const w=$('.w3');if(x.touches.length>1)return;if(x.touches.length===1){pz=null;dg=null;if(w)w.style.transition='';return}
+pz=null;const d=dg;dg=null;if(w)w.style.transition='';if(d&&d.m&&w){const i=Math.round(Math.min(window.__max||0,Math.max(0,d.cy+d.v*300))/240);cam3.i=i;window.__tgt=window.__cy=i*240;w.style.setProperty('--cy',i*240+'px')}};
+document.addEventListener('touchend',endT,{passive:true});document.addEventListener('touchcancel',endT,{passive:true});
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
 </body>
 </html>
